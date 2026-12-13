@@ -40,15 +40,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a24;font:600 17px/
 .slot{width:58px;height:58px;border:3px solid #ffffff44;border-radius:12px;background:#ffffff1a;font-size:32px;padding:0;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;position:relative}
 .slot.on{border-color:#ffd23f;background:#ffd23f55;transform:translateY(-5px)}
 .slot.lock{opacity:.35;filter:grayscale(1)}
-#act{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;z-index:3;font-size:17px;flex-direction:column;gap:0;padding:0;line-height:1;color:#fff;text-shadow:0 2px 0 #0006;font-weight:700}
-#act b{font-size:48px;line-height:1}
-#act.smash{background:radial-gradient(circle at 40% 35%,#ffe9a8,#ff9d3f 60%,#e0552a);border-color:#6a2410}
-#act.hoover{background:radial-gradient(circle at 40% 35%,#bff0ff,#2ec4f1 60%,#167fae);border-color:#0b3a52}
-#act.down{transform:scale(.93)}
-#act.hoover.down b{animation:spin .5s linear infinite;display:inline-block}
 @keyframes spin{to{rotate:360deg}}
-#swap{position:fixed;right:calc(142px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;z-index:3;flex-direction:column;gap:0;padding:0;line-height:1;font-size:12px;font-weight:700;background:linear-gradient(#ffffff,#e9dcff)}
-#swap b{font-size:32px;line-height:1.05}
+#swap{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;z-index:3;flex-direction:column;gap:0;padding:0;line-height:1;font-size:15px;font-weight:700;color:#fff;text-shadow:0 2px 0 #0006}
+#swap b{font-size:44px;line-height:1.05}
+#swap.toh{background:radial-gradient(circle at 40% 35%,#bff0ff,#2ec4f1 60%,#167fae);border-color:#0b3a52}
+#swap.tos{background:radial-gradient(circle at 40% 35%,#ffe9a8,#ff9d3f 60%,#e0552a);border-color:#6a2410}
+#mode{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));z-index:3;background:#0009;color:#fff;border-radius:999px;padding:3px 10px;font-size:14px;pointer-events:none}
 #swap.hint{animation:glow 1s ease-in-out infinite}
 #joy{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:4px solid #ffffffaa;background:#ffffff22;z-index:2;pointer-events:none;display:none}
 #joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#ffffffcc;border:3px solid #24123a55}
@@ -96,8 +93,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a24;font:600 17px/
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #qres{font-size:22px;font-weight:700;min-height:1.3em;margin:4px 0}
 #menu .btn{margin:5px;font-size:20px}
-@media(max-height:520px){#act{width:96px;height:96px;bottom:calc(72px + env(safe-area-inset-bottom))}#act b{font-size:38px}#swap{right:calc(120px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));width:64px;height:64px}.slot{width:50px;height:50px;font-size:28px}.card{padding:10px 12px}.card h1{font-size:34px}.how div{padding:4px;font-size:13px}#coins{font-size:22px}#toast{top:calc(84px + env(safe-area-inset-top))}}
-@media(max-width:560px){.slot{width:44px;height:44px;font-size:24px}#hot{gap:3px;padding:4px}#act{width:90px;height:90px}#act b{font-size:34px}#swap{right:calc(112px + env(safe-area-inset-right));width:60px;height:60px}#swap b{font-size:26px}}
+@media(max-height:520px){#swap{bottom:calc(72px + env(safe-area-inset-bottom));width:86px;height:86px}#swap b{font-size:34px}#mode{bottom:calc(164px + env(safe-area-inset-bottom))}.slot{width:50px;height:50px;font-size:28px}.card{padding:10px 12px}.card h1{font-size:34px}.how div{padding:4px;font-size:13px}#coins{font-size:22px}#toast{top:calc(84px + env(safe-area-inset-top))}}
+@media(max-width:560px){.slot{width:44px;height:44px;font-size:24px}#hot{gap:3px;padding:4px}#swap{width:84px;height:84px}#swap b{font-size:32px}}
 @@loader@@
 #loader{background:radial-gradient(circle at 50% 40%,#5b3fa0,#140a24)}#loader .ld{color:#fff}
 </style>
@@ -111,16 +108,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a24;font:600 17px/
 <div id="top"><div id="coins"><span>🪙</span><span id="cn">0</span><span id="plus"></span></div><div id="depth">📏 0m</div></div>
 <div id="tr"><button class="btn" id="shopb">🛒 Shop</button></div>
 <div id="toast"></div><div id="zone"><b></b><span></span></div><div id="combo"></div>
-<button class="btn" id="swap" aria-label="Swap"></button><button class="btn smash" id="act" aria-label="Punch"></button>
+<div id="mode"></div><button class="btn" id="swap" aria-label="Swap"></button>
 <div id="hot"></div>
 <div class="modal" id="start"><div class="card">
  <h1>Kaden's Kave</h1>
  <p>Smash the wall, hoover up the rocks, buy BIGGER tools!</p>
  <div class="how">
   <div><b>👈</b>Slide on the left to walk</div>
-  <div><b>👉</b>Drag on the right to look</div>
-  <div><b>👊</b>Hold the big PUNCH button to smash with both fists</div>
-  <div><b>🌪️</b>Tap the swap button for the HOOVER, then hold to suck up the rocks</div>
+    <div><b>👊</b>Hold your finger on the right to punch – slide it to look around</div>
+  <div><b>🌪️</b>Tap the round button for the HOOVER, then hold on the right to suck up the rocks</div>
   <div><b>🛒</b>Spend coins on pickaxes, drills, dynamite and rockets</div>
   <div><b>🎁</b>Find treasure chests and shiny gems</div>
  </div>
@@ -346,9 +342,9 @@ function flash(){const f=$('flash');f.classList.remove('go');void f.offsetWidth;
 
 /* ---------- the tools ---------- */
 const TOOLS=[
- {id:'fist',n:'Fist',e:'👊',price:0,power:1,r:.34,reach:2.4,mode:'tap',cd:.2,d:'Punch the wall! Good for dirt'},
- {id:'pick',n:'Pickaxe',e:'⛏️',price:250,power:2,r:.5,reach:2.8,mode:'tap',cd:.22,d:'Bigger bites, breaks stone'},
- {id:'drill',n:'Drill',e:'⚙️',price:1500,power:3,r:.46,reach:2.6,mode:'hold',cd:.07,d:'Hold to drill! Breaks crystal'},
+ {id:'fist',n:'Fist',e:'👊',price:0,power:1,r:.5,reach:2.6,mode:'tap',cd:.17,d:'Punch the wall! Good for dirt'},
+ {id:'pick',n:'Pickaxe',e:'⛏️',price:250,power:2,r:.72,reach:3,mode:'tap',cd:.2,d:'Bigger bites, breaks stone'},
+ {id:'drill',n:'Drill',e:'⚙️',price:1500,power:3,r:.62,reach:2.6,mode:'hold',cd:.07,d:'Hold to drill! Breaks crystal'},
  {id:'tnt',n:'Dynamite',e:'🧨',price:6000,power:4,r:1.35,mode:'throw',cd:.7,d:'Throw it and run! Breaks lava rock'},
  {id:'rpg',n:'Rocket',e:'🚀',price:25000,power:5,r:2.1,mode:'rocket',cd:1,d:'WHOOSH… BOOM! Breaks ice'},
  {id:'laser',n:'Laser',e:'⚡',price:90000,power:6,r:.6,reach:16,mode:'beam',cd:.05,d:'Hold for a super beam. Breaks candy'},
@@ -393,7 +389,7 @@ function setBeam(end){const st=cam.position.clone().add(new THREE.Vector3(.22,-.
 /* ---------- the hoover ---------- */
 let hoovering=false,combo=0,comboT=0,earnAcc=0,earnT=0;
 function earn(v,silent){const g=v*goldMul();G.coins+=g;G.total+=g;dirtySave=true;if(!silent){earnAcc+=g;earnT=.8}}
-function stepHoover(dt,now){const on=hoovering;$('act').classList.toggle('down',actHeld);setHum(on);
+function stepHoover(dt,now){const on=hoovering;setHum(on);
  const nz=cam.position.clone().add(new THREE.Vector3(0,-.3,-.5).applyQuaternion(cam.quaternion)),fw=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion),R=hRange(),A=hPow();let got=0;
  for(let i=deb.length-1;i>=0;i--){const d=deb[i];const dx=nz.x-d.x,dy=nz.y-d.y,dz=nz.z-d.z,dist=Math.hypot(dx,dy,dz);
   if(on&&!d.suck&&dist<R){const dot=-(dx*fw.x+dy*fw.y+dz*fw.z)/dist;if(dot>.25||dist<1.3){d.suck=true;d.vx=d.vy=d.vz=0}}
@@ -464,26 +460,23 @@ const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e
 const stage=$('stage');let started=false;
 stage.addEventListener('pointerdown',e=>{if(!started)return;e.preventDefault();
  if(e.clientX<innerWidth*.4&&joy.id===null&&e.pointerType!=='mouse'){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=joy.dy=0;const j=$('joy');j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.style.display='block';j.firstChild.style.transform=''}
- else if(look.id===null){look.id=e.pointerId;look.sx=look.x=e.clientX;look.sy=look.y=e.clientY;look.t0=performance.now();look.moved=false;look.used=false}
+ else if(look.id===null){look.id=e.pointerId;look.sx=look.x=e.clientX;look.sy=look.y=e.clientY;look.t0=performance.now();actHeld=true;if(mode==='smash'){const t=TOOL[G.sel];useTool(innerWidth/2,innerHeight/2,false)}}
  try{stage.setPointerCapture(e.pointerId)}catch(x){}});
 stage.addEventListener('pointermove',e=>{
  if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=55;if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;$('joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`}
  if(e.pointerId===look.id){const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;
-  if(!look.moved&&!look.used&&Math.hypot(look.x-look.sx,look.y-look.sy)>12)look.moved=true;
-  if(look.moved||(look.used&&TOOL[G.sel].mode!=='tap')){const k=e.pointerType==='mouse'?.006:.0075;yaw-=dx*k;pitch=Math.max(-1.4,Math.min(1.4,pitch-dy*k))}}});
+  const k=e.pointerType==='mouse'?.006:.0075;yaw-=dx*k;pitch=Math.max(-1.4,Math.min(1.4,pitch-dy*k))}});
 function endPointer(e){if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0;$('joy').style.display='none'}
- if(e.pointerId===look.id){if(!look.moved&&!look.used&&performance.now()-look.t0<400&&mode==='smash')useTool(look.x,look.y,false);look.id=null}}
+ if(e.pointerId===look.id){look.id=null;actHeld=false}}
 stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointercancel',endPointer);
 // hold tools (drill, laser) keep going while the finger stays down
-function holdTick(){if(look.id===null||look.moved||mode!=='smash')return;const t=TOOL[G.sel];if(t.mode!=='hold'&&t.mode!=='beam')return;if(performance.now()-look.t0<150)return;look.used=true;useTool(look.x,look.y,true)}
+function holdTick(){}
 // the big button on the right: hold to punch (or smash with the tool), or hold to hoover; the little one swaps between them
-const hb=$('act');hb.addEventListener('pointerdown',e=>{e.preventDefault();actHeld=true;try{hb.setPointerCapture(e.pointerId)}catch(x){}});['pointerup','pointercancel'].forEach(t=>hb.addEventListener(t,()=>{actHeld=false}));
-hb.addEventListener('contextmenu',e=>e.preventDefault());
 function setMode(m,quiet){mode=m;actHeld=false;const t=TOOL[G.sel];
- hb.className='btn '+m;hb.innerHTML=m==='hoover'?'<b>🌪️</b>HOOVER':`<b>${t.e}</b>${G.sel==='fist'?'PUNCH':'SMASH'}`;
+ $('mode').textContent=m==='hoover'?'🌪️ Hold on the right to hoover':`${t.e} Hold on the right to ${G.sel==='fist'?'punch':'smash'}`;$('swap').className='btn '+(m==='hoover'?'tos':'toh');
  $('hot').style.visibility=m==='hoover'?'hidden':'';
- $('swap').innerHTML=m==='hoover'?`<b>${t.e}</b>Smash`:'<b>🌪️</b>Hoover';
- if(!quiet){tone(m==='hoover'?500:350,.08,'triangle',0,.06);tone(m==='hoover'?750:260,.1,'triangle',.07,.06);toast(m==='hoover'?'🌪️ Hoover time! Hold the button to suck up the rocks':`${t.e} Smash time!`)}}
+ $('swap').innerHTML=m==='hoover'?`<b>${t.e}</b>${G.sel==='fist'?'Punch':'Smash'}`:'<b>🌪️</b>Hoover';
+ if(!quiet){tone(m==='hoover'?500:350,.08,'triangle',0,.06);tone(m==='hoover'?750:260,.1,'triangle',.07,.06);toast(m==='hoover'?'🌪️ Hoover time! Hold on the right and point at the rocks':`${t.e} Smash time!`)}}
 $('swap').onclick=()=>setMode(mode==='hoover'?'smash':'hoover');
 
 /* ---------- hotbar and shop ---------- */
@@ -524,7 +517,7 @@ $('snd').onclick=()=>{G.mute=!G.mute;$('snd').textContent=G.mute?'🔇 Sound off
 $('howb').onclick=()=>{$('menu').hidden=true;$('start').hidden=false;$('go').textContent='Got it ▶'};
 let armed=false;$('neww').onclick=()=>{if(!armed){armed=true;$('neww').textContent='Tap again – start over?';setTimeout(()=>{armed=false;$('neww').textContent='🕳️ Start a new cave'},3000);return}
  localStorage.removeItem(KEY);location.reload()};
-$('go').onclick=()=>{$('start').hidden=true;started=true;G.seen=1;sfx.ding();toast('👊 Hold PUNCH to smash the wall · then swap to the 🌪️ HOOVER')};
+$('go').onclick=()=>{$('start').hidden=true;started=true;G.seen=1;sfx.ding();toast('👊 Hold your finger on the right to punch · slide it to look around')};
 if(G.seen)$('go').textContent='Dig! ▶';
 
 /* ---------- lanterns along the tunnel, so it feels cosy (they appear as Kaden digs further) ---------- */
@@ -587,7 +580,7 @@ function render(dt,now){
  heldG.position.y=-.37+Math.sin(walkPh*.5)*.015-sw*.05-dn;heldG.position.z=-.6-sw*(t.mode==='tap'?.22:.05);heldG.rotation.set(-sw*.5,sw*.2,0);
  swingL=Math.max(0,swingL-dt*5);const sl=Math.sin(swingL*Math.PI);heldL.visible=G.sel==='fist';heldL.position.set(-heldG.position.x,-.37+Math.sin(walkPh*.5+1)*.015-sl*.05-dn,-.6-sl*.22);heldL.rotation.set(-sl*.5,-sl*.2,0);
  heldG.visible=modeK<.98;hoovG.visible=modeK>.02;hoovG.position.y=-.5-(1-modeK)*.7+(hoovering?Math.sin(now/40)*.005:Math.sin(walkPh*.5)*.01);hoovG.userData.swirl.rotation.set(now/90,now/70,0);hoovG.userData.swirl.visible=hoovering;
- if(itemM&&itemM.userData.spin&&look.used&&look.id!==null)itemM.userData.spin.rotation.z+=dt*40;
+ if(itemM&&itemM.userData.spin&&actHeld&&mode==='smash')itemM.userData.spin.rotation.z+=dt*40;
  hoovG.userData.ring.rotation.z+=dt*(hoovering?25:2);
  beamT-=dt;if(beamT<=0)beam.visible=false;
  stepFx(dt);stepBooms(dt);drawDeb(now);stepLanterns();showZone();zoneT-=dt;if(zoneT<=0)$('zone').classList.remove('on');
