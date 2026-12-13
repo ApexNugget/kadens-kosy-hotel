@@ -40,11 +40,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a24;font:600 17px/
 .slot{width:58px;height:58px;border:3px solid #ffffff44;border-radius:12px;background:#ffffff1a;font-size:32px;padding:0;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;position:relative}
 .slot.on{border-color:#ffd23f;background:#ffd23f55;transform:translateY(-5px)}
 .slot.lock{opacity:.35;filter:grayscale(1)}
-#hoov{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;z-index:3;font-size:17px;flex-direction:column;gap:0;padding:0;line-height:1;background:radial-gradient(circle at 40% 35%,#bff0ff,#2ec4f1 60%,#167fae);color:#fff;text-shadow:0 2px 0 #0006;border-color:#0b3a52}
-#hoov b{font-size:44px;line-height:1}
-#hoov.on{animation:spin .5s linear infinite;background:radial-gradient(circle at 40% 35%,#fff,#6fe6ff 60%,#2ec4f1)}
+#act{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;z-index:3;font-size:17px;flex-direction:column;gap:0;padding:0;line-height:1;color:#fff;text-shadow:0 2px 0 #0006;font-weight:700}
+#act b{font-size:48px;line-height:1}
+#act.smash{background:radial-gradient(circle at 40% 35%,#ffe9a8,#ff9d3f 60%,#e0552a);border-color:#6a2410}
+#act.hoover{background:radial-gradient(circle at 40% 35%,#bff0ff,#2ec4f1 60%,#167fae);border-color:#0b3a52}
+#act.down{transform:scale(.93)}
+#act.hoover.down b{animation:spin .5s linear infinite;display:inline-block}
 @keyframes spin{to{rotate:360deg}}
-#hoov.full{animation:glow 1s ease-in-out infinite}
+#swap{position:fixed;right:calc(142px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;z-index:3;flex-direction:column;gap:0;padding:0;line-height:1;font-size:12px;font-weight:700;background:linear-gradient(#ffffff,#e9dcff)}
+#swap b{font-size:32px;line-height:1.05}
+#swap.hint{animation:glow 1s ease-in-out infinite}
 #joy{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:4px solid #ffffffaa;background:#ffffff22;z-index:2;pointer-events:none;display:none}
 #joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#ffffffcc;border:3px solid #24123a55}
 #flash{position:fixed;inset:0;background:#fff3c4;opacity:0;pointer-events:none;z-index:2}
@@ -91,8 +96,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a24;font:600 17px/
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #qres{font-size:22px;font-weight:700;min-height:1.3em;margin:4px 0}
 #menu .btn{margin:5px;font-size:20px}
-@media(max-height:520px){#hoov{width:92px;height:92px;bottom:calc(74px + env(safe-area-inset-bottom))}#hoov b{font-size:36px}.slot{width:50px;height:50px;font-size:28px}.card{padding:10px 12px}.card h1{font-size:34px}.how div{padding:4px;font-size:13px}#coins{font-size:22px}#toast{top:calc(84px + env(safe-area-inset-top))}}
-@media(max-width:560px){.slot{width:44px;height:44px;font-size:24px}#hot{gap:3px;padding:4px}#hoov{width:86px;height:86px}#hoov b{font-size:32px}}
+@media(max-height:520px){#act{width:96px;height:96px;bottom:calc(72px + env(safe-area-inset-bottom))}#act b{font-size:38px}#swap{right:calc(120px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));width:64px;height:64px}.slot{width:50px;height:50px;font-size:28px}.card{padding:10px 12px}.card h1{font-size:34px}.how div{padding:4px;font-size:13px}#coins{font-size:22px}#toast{top:calc(84px + env(safe-area-inset-top))}}
+@media(max-width:560px){.slot{width:44px;height:44px;font-size:24px}#hot{gap:3px;padding:4px}#act{width:90px;height:90px}#act b{font-size:34px}#swap{right:calc(112px + env(safe-area-inset-right));width:60px;height:60px}#swap b{font-size:26px}}
 @@loader@@
 #loader{background:radial-gradient(circle at 50% 40%,#5b3fa0,#140a24)}#loader .ld{color:#fff}
 </style>
@@ -106,7 +111,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a24;font:600 17px/
 <div id="top"><div id="coins"><span>🪙</span><span id="cn">0</span><span id="plus"></span></div><div id="depth">📏 0m</div></div>
 <div id="tr"><button class="btn" id="shopb">🛒 Shop</button></div>
 <div id="toast"></div><div id="zone"><b></b><span></span></div><div id="combo"></div>
-<button class="btn" id="hoov" aria-label="Hoover"><b>🌪️</b>HOOVER</button>
+<button class="btn" id="swap" aria-label="Swap"></button><button class="btn smash" id="act" aria-label="Punch"></button>
 <div id="hot"></div>
 <div class="modal" id="start"><div class="card">
  <h1>Kaden's Kave</h1>
@@ -114,8 +119,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140a24;font:600 17px/
  <div class="how">
   <div><b>👈</b>Slide on the left to walk</div>
   <div><b>👉</b>Drag on the right to look</div>
-  <div><b>👊</b>Tap the wall to smash it</div>
-  <div><b>🌪️</b>Hold HOOVER to suck up the rocks</div>
+  <div><b>👊</b>Hold the big PUNCH button to smash with both fists</div>
+  <div><b>🌪️</b>Tap the swap button for the HOOVER, then hold to suck up the rocks</div>
   <div><b>🛒</b>Spend coins on pickaxes, drills, dynamite and rockets</div>
   <div><b>🎁</b>Find treasure chests and shiny gems</div>
  </div>
@@ -357,7 +362,7 @@ const UPS=[
  {id:'robo',n:'Robo-hoover',e:'🤖',max:4,price:l=>Math.round(3000*Math.pow(3,l)),d:()=>'Zooms round the floor hoovering for you'}];
 const hRange=()=>2.6+G.up.range*1.3,hPow=()=>22+G.up.power*14,goldMul=()=>1+G.up.gold*.5;
 let cool=0;
-function useTool(sx,sy,held){const t=TOOL[G.sel];if(cool>0)return;cool=t.cd;const ray=rayAt(sx,sy);swing=1;
+function useTool(sx,sy,held){const t=TOOL[G.sel];if(cool>0)return;cool=t.cd;if(G.sel==='fist'){punchSide^=1;sx+=punchSide?-26:26;if(punchSide)swingL=1;else swing=1}else swing=1;const ray=rayAt(sx,sy);
  if(t.mode==='tap'||t.mode==='hold'){const h=cast(ray.origin,ray.direction,t.reach);if(!h){if(!held)tone(200,.04,'triangle',0,.03);return}
   if(h.b===1){sfx.clink();spark(h.p.x,h.p.y,h.p.z,'#ffffff',5,2,.3);return}
   const p=h.p.clone().addScaledVector(ray.direction,t.r*.35);const n=smash(p,t.r,t.power,t.mode==='hold'?1.5:2.5,{quiet:held&&Math.random()<.6});
@@ -388,8 +393,8 @@ function setBeam(end){const st=cam.position.clone().add(new THREE.Vector3(.22,-.
 /* ---------- the hoover ---------- */
 let hoovering=false,combo=0,comboT=0,earnAcc=0,earnT=0;
 function earn(v,silent){const g=v*goldMul();G.coins+=g;G.total+=g;dirtySave=true;if(!silent){earnAcc+=g;earnT=.8}}
-function stepHoover(dt,now){const on=hoovering;$('hoov').classList.toggle('on',on);setHum(on);
- const nz=cam.position.clone().add(new THREE.Vector3(-.18,-.32,-.45).applyQuaternion(cam.quaternion)),fw=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion),R=hRange(),A=hPow();let got=0;
+function stepHoover(dt,now){const on=hoovering;$('act').classList.toggle('down',actHeld);setHum(on);
+ const nz=cam.position.clone().add(new THREE.Vector3(0,-.3,-.5).applyQuaternion(cam.quaternion)),fw=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion),R=hRange(),A=hPow();let got=0;
  for(let i=deb.length-1;i>=0;i--){const d=deb[i];const dx=nz.x-d.x,dy=nz.y-d.y,dz=nz.z-d.z,dist=Math.hypot(dx,dy,dz);
   if(on&&!d.suck&&dist<R){const dot=-(dx*fw.x+dy*fw.y+dz*fw.z)/dist;if(dot>.25||dist<1.3){d.suck=true;d.vx=d.vy=d.vz=0}}
   if(d.suck){if(!on&&dist>.6){d.suck=false;d.rest=false;continue}const k=A*dt;d.vx+=dx/dist*k;d.vy+=dy/dist*k+(.5*dt);d.vz+=dz/dist*k;d.vx*=.94;d.vy*=.94;d.vz*=.94;
@@ -429,11 +434,19 @@ function stepHelpers(dt,now){
 const hudScene=new THREE.Scene(),hudCam=new THREE.PerspectiveCamera(75,1,.01,10);hudScene.add(hudCam);
 hudScene.add(new THREE.HemisphereLight(0xffffff,0x6a4a80,.85));{const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(2,5,3);hudScene.add(dl)}
 const heldG=new THREE.Group();hudCam.add(heldG);const hoovG=new THREE.Group();hudCam.add(hoovG);
-{const arm=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.6),LM('#c56bff'));arm.position.set(0,0,.3);const hand=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.14),LM('#e0a878'));hand.position.set(0,0,-.03);const a=new THREE.Group();a.add(arm,hand);a.rotation.set(.45,.3,0);a.scale.setScalar(.8);heldG.add(a)}
-// the hoover: a tube coming up from the bottom-left with a wide nozzle and a spinning ring
-{const t=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.7),LM('#9aa5ae'));t.position.set(0,0,.25);const n=new THREE.Mesh(new THREE.BoxGeometry(.26,.12,.14),LM('#2ec4f1'));n.position.set(0,0,-.12);
- const r=new THREE.Mesh(new THREE.TorusGeometry(.08,.02,6,16),BM('#7ff7ff'));r.position.set(0,0,-.2);hoovG.add(t,n,r);hoovG.userData.ring=r;hoovG.position.set(-.42,-.4,-.62);hoovG.rotation.set(.25,-.35,0);hoovG.scale.setScalar(.72)}
-let itemM=null,swing=0;
+const heldL=new THREE.Group();hudCam.add(heldL);
+const armOf=side=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.6),LM('#c56bff'));arm.position.set(0,0,.3);const hand=new THREE.Mesh(new THREE.BoxGeometry(.15,.15,.15),LM('#e0a878'));hand.position.set(0,0,-.03);
+ const k=new THREE.Mesh(new THREE.BoxGeometry(.15,.04,.04),LM('#c98a5a'));k.position.set(0,.04,-.11);const a=new THREE.Group();a.add(arm,hand,k);a.rotation.set(.5,.35*side,0);a.scale.setScalar(.6);return a};
+heldG.add(armOf(1));heldL.add(armOf(-1));
+// the big hoover, held in both hands: a yellow body, a see-through tank, a tube and a wide nozzle with a glowing ring
+{const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?LM(c):c);m.position.set(x,y,z);hoovG.add(m);return m};
+ bx(.36,.22,.38,'#ffd23f',0,0,.12);bx(.37,.05,.39,'#e2363b',0,.05,.12);bx(.2,.16,.2,BM('#7ff7ff',{transparent:true,opacity:.55}),0,.18,.16);
+ bx(.1,.1,.5,'#9aa5ae',0,-.03,-.3);bx(.46,.09,.14,'#2ec4f1',0,-.05,-.58);bx(.48,.03,.15,'#167fae',0,-.1,-.58);
+ [-1,1].forEach(a=>{bx(.05,.14,.05,'#2b2b33',a*.21,.06,.05);bx(.12,.12,.12,'#e0a878',a*.25,.04,.05);const sl=bx(.12,.12,.5,'#c56bff',a*.3,-.05,.32);sl.rotation.y=-a*.25});
+ const r=new THREE.Mesh(new THREE.TorusGeometry(.07,.018,6,16),BM('#7ff7ff'));r.position.set(0,-.05,-.66);hoovG.add(r);hoovG.userData.ring=r;
+ const sw=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,.08),BM('#ffb21a'));sw.position.set(0,.18,.16);hoovG.add(sw);hoovG.userData.swirl=sw;
+ hoovG.position.set(0,-1,-.9);hoovG.rotation.set(.28,0,0);hoovG.visible=false}
+let itemM=null,swing=0,swingL=0,punchSide=0,mode='smash',actHeld=false,modeK=0;
 function toolModel(id){const g=new THREE.Group(),bx=(w,h,d,c,x,y,z,p=g)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LM(c));m.position.set(x,y,z);p.add(m);return m};
  if(id==='pick'){bx(.035,.42,.035,'#a8743c',0,.12,0);bx(.36,.06,.06,'#5fe8e0',0,.32,0);bx(.06,.05,.05,'#25aaa3',-.2,.3,0);bx(.06,.05,.05,'#25aaa3',.2,.3,0)}
  if(id==='drill'){bx(.1,.12,.22,'#ffd23f',0,0,0);bx(.06,.14,.06,'#2b2b33',0,-.1,.06);const bit=new THREE.Group();bit.position.set(0,0,-.13);g.add(bit);bx(.05,.05,.18,'#c9cfd6',0,0,-.08,bit);bx(.09,.02,.02,'#9aa5ae',0,0,-.05,bit);bx(.02,.09,.02,'#9aa5ae',0,0,-.11,bit);g.userData.spin=bit}
@@ -459,16 +472,23 @@ stage.addEventListener('pointermove',e=>{
   if(!look.moved&&!look.used&&Math.hypot(look.x-look.sx,look.y-look.sy)>12)look.moved=true;
   if(look.moved||(look.used&&TOOL[G.sel].mode!=='tap')){const k=e.pointerType==='mouse'?.006:.0075;yaw-=dx*k;pitch=Math.max(-1.4,Math.min(1.4,pitch-dy*k))}}});
 function endPointer(e){if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0;$('joy').style.display='none'}
- if(e.pointerId===look.id){if(!look.moved&&!look.used&&performance.now()-look.t0<400)useTool(look.x,look.y,false);look.id=null}}
+ if(e.pointerId===look.id){if(!look.moved&&!look.used&&performance.now()-look.t0<400&&mode==='smash')useTool(look.x,look.y,false);look.id=null}}
 stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointercancel',endPointer);
 // hold tools (drill, laser) keep going while the finger stays down
-function holdTick(){if(look.id===null||look.moved)return;const t=TOOL[G.sel];if(t.mode!=='hold'&&t.mode!=='beam')return;if(performance.now()-look.t0<150)return;look.used=true;useTool(look.x,look.y,true)}
-const hb=$('hoov');hb.addEventListener('pointerdown',e=>{e.preventDefault();hoovering=true;try{hb.setPointerCapture(e.pointerId)}catch(x){}});['pointerup','pointercancel'].forEach(t=>hb.addEventListener(t,()=>{hoovering=false}));
+function holdTick(){if(look.id===null||look.moved||mode!=='smash')return;const t=TOOL[G.sel];if(t.mode!=='hold'&&t.mode!=='beam')return;if(performance.now()-look.t0<150)return;look.used=true;useTool(look.x,look.y,true)}
+// the big button on the right: hold to punch (or smash with the tool), or hold to hoover; the little one swaps between them
+const hb=$('act');hb.addEventListener('pointerdown',e=>{e.preventDefault();actHeld=true;try{hb.setPointerCapture(e.pointerId)}catch(x){}});['pointerup','pointercancel'].forEach(t=>hb.addEventListener(t,()=>{actHeld=false}));
 hb.addEventListener('contextmenu',e=>e.preventDefault());
+function setMode(m,quiet){mode=m;actHeld=false;const t=TOOL[G.sel];
+ hb.className='btn '+m;hb.innerHTML=m==='hoover'?'<b>🌪️</b>HOOVER':`<b>${t.e}</b>${G.sel==='fist'?'PUNCH':'SMASH'}`;
+ $('hot').style.visibility=m==='hoover'?'hidden':'';
+ $('swap').innerHTML=m==='hoover'?`<b>${t.e}</b>Smash`:'<b>🌪️</b>Hoover';
+ if(!quiet){tone(m==='hoover'?500:350,.08,'triangle',0,.06);tone(m==='hoover'?750:260,.1,'triangle',.07,.06);toast(m==='hoover'?'🌪️ Hoover time! Hold the button to suck up the rocks':`${t.e} Smash time!`)}}
+$('swap').onclick=()=>setMode(mode==='hoover'?'smash':'hoover');
 
 /* ---------- hotbar and shop ---------- */
-function renderHot(){$('hot').innerHTML=TOOLS.filter(t=>G.own[t.id]).map(t=>`<button class="slot ${t.id===G.sel?'on':''}" data-t="${t.id}" aria-label="${t.n}">${t.e}</button>`).join('');updateHand()}
-$('hot').onclick=e=>{const s=e.target.closest('[data-t]');if(!s)return;G.sel=s.dataset.t;renderHot();sfx.pop();const t=TOOL[G.sel];toast(`${t.e} ${t.n} – ${t.d}`)};
+function renderHot(){$('hot').innerHTML=TOOLS.filter(t=>G.own[t.id]).map(t=>`<button class="slot ${t.id===G.sel?'on':''}" data-t="${t.id}" aria-label="${t.n}">${t.e}</button>`).join('');updateHand();setMode(mode,true)}
+$('hot').onclick=e=>{const s=e.target.closest('[data-t]');if(!s)return;G.sel=s.dataset.t;renderHot();setMode('smash',true);sfx.pop();const t=TOOL[G.sel];toast(`${t.e} ${t.n} – ${t.d}`)};
 function canBuyAny(){return TOOLS.some(t=>!G.own[t.id]&&G.coins>=t.price)||UPS.some(u=>G.up[u.id]<u.max&&G.coins>=u.price(G.up[u.id]))}
 function renderShop(){const next=TOOLS.find(t=>!G.own[t.id]);
  $('sgrid').innerHTML='<div class="sect">🔨 Smashers</div>'+TOOLS.filter(t=>t.price).map(t=>{const own=G.own[t.id],can=G.coins>=t.price;
@@ -492,7 +512,7 @@ function speakGa(t){try{if(G.mute||!window.speechSynthesis)return;const v=speech
 let bonusQ=null;
 function askBonus(prize){if(!$('shop').hidden||!$('menu').hidden)return;const n=1+Math.floor(Math.random()*10),g=pick(GEMS);bonusQ={n,prize};
  $('qtext').innerHTML=`🎁 Double your treasure! Cé mhéad? <small>(How many?)</small>`;$('qpic').textContent=g.repeat(n);$('qres').textContent='';
- $('qans').innerHTML=threeOf([1,2,3,4,5,6,7,8,9,10],n).map(k=>`<button class="btn" data-k="${k}"><b>${IR[k]}</b><small>${k}</small></button>`).join('');$('quiz').hidden=false;hoovering=false}
+ $('qans').innerHTML=threeOf([1,2,3,4,5,6,7,8,9,10],n).map(k=>`<button class="btn" data-k="${k}"><b>${IR[k]}</b><small>${k}</small></button>`).join('');$('quiz').hidden=false;hoovering=false;actHeld=false}
 $('qans').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled||!bonusQ)return;const k=+b.dataset.k;speakGa(IR[k]);
  if(k===bonusQ.n){sfx.level();const p=bonusQ.prize;G.coins+=p;G.total+=p;dirtySave=true;earnAcc+=p;earnT=1.5;$('qres').textContent=`${pick(['Maith thú!','Go hiontach!','Ar fheabhas!'])} 🎉 +${fmt(p)} coins!`;[...$('qans').children].forEach(x=>x.disabled=true);bonusQ=null;setTimeout(()=>$('quiz').hidden=true,1400)}
  else{sfx.no();b.classList.add('wrong');b.disabled=true;$('qres').textContent='Bain triail eile as! 💪 (Try again!)'}};
@@ -504,7 +524,7 @@ $('snd').onclick=()=>{G.mute=!G.mute;$('snd').textContent=G.mute?'🔇 Sound off
 $('howb').onclick=()=>{$('menu').hidden=true;$('start').hidden=false;$('go').textContent='Got it ▶'};
 let armed=false;$('neww').onclick=()=>{if(!armed){armed=true;$('neww').textContent='Tap again – start over?';setTimeout(()=>{armed=false;$('neww').textContent='🕳️ Start a new cave'},3000);return}
  localStorage.removeItem(KEY);location.reload()};
-$('go').onclick=()=>{$('start').hidden=true;started=true;G.seen=1;sfx.ding();toast('👊 Tap the wall to smash it · hold 🌪️ HOOVER to suck up the rocks')};
+$('go').onclick=()=>{$('start').hidden=true;started=true;G.seen=1;sfx.ding();toast('👊 Hold PUNCH to smash the wall · then swap to the 🌪️ HOOVER')};
 if(G.seen)$('go').textContent='Dig! ▶';
 
 /* ---------- lanterns along the tunnel, so it feels cosy (they appear as Kaden digs further) ---------- */
@@ -534,7 +554,7 @@ function showZone(){const zi=zoneInfo(Math.max(0,P.z));if(zi.k===curZone)return;
  if(first&&P.z<1)return;const el=$('zone');el.querySelector('b').textContent=`${Z.e} ${Z.n}${zi.lap?' '+'⭐'.repeat(Math.min(zi.lap,5)):''}`;el.querySelector('span').textContent=zi.lap?`Even deeper! Rocks worth ×${lapMult(zi.lap)}`:`${(zi.k*ZLEN)}m deep`;
  el.style.setProperty('--zc',Z.zc);el.classList.add('on');zoneT=3;sfx.level()}
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?84:75;cam.updateProjectionMatrix();hudCam.aspect=cam.aspect;hudCam.fov=cam.fov;hudCam.updateProjectionMatrix();
- heldG.position.set(cam.aspect<1?.26:.42,-.37,-.62);hoovG.position.x=cam.aspect<1?-.27:-.42}
+ heldG.position.set(cam.aspect<1?.24:.4,-.37,-.62);hoovG.scale.setScalar(cam.aspect<1?.5:.62)}
 addEventListener('resize',resize);
 let last=performance.now(),shopT=0,kbH=false;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started)step(dt,now);render(dt,now);requestAnimationFrame(frame)}
@@ -544,7 +564,9 @@ function step(dt,now){
  const steps=Math.ceil(Math.max(Math.abs(wx),Math.abs(wz))*sp*dt/.08)||1;for(let s=0;s<steps;s++){moveH('x',wx*sp*dt/steps);moveH('z',wz*sp*dt/steps)}
  V.y-=22*dt;moveV(V.y*dt);if(P.y<0){P.y=0;V.y=0}
  if(ml>.1)walkPh+=dt*9;
- const kh=keys[' ']||keys.e;if(kh){hoovering=true;kbH=true}else if(kbH){hoovering=false;kbH=false}
+ const kh=keys[' ']||keys.e;hoovering=kh||(mode==='hoover'&&actHeld);
+ if(mode==='smash'&&actHeld){const t=TOOL[G.sel];useTool(innerWidth/2,innerHeight/2,t.mode==='hold'||t.mode==='beam')}
+ $('swap').classList.toggle('hint',(mode==='smash'&&deb.length>90)||(mode==='hoover'&&!deb.length&&!actHeld));
  cool-=dt;tooHardT-=dt;holdTick();
  if(keys.f&&cool<=0)useTool(innerWidth/2,innerHeight/2,TOOL[G.sel].mode==='hold'||TOOL[G.sel].mode==='beam');
  stepDeb(dt);stepHoover(dt,now);stepShots(dt);stepHelpers(dt,now);
@@ -561,15 +583,18 @@ function render(dt,now){
  cam.position.set(P.x+rnd(-sh,sh),P.y+EYE+Math.sin(walkPh)*.04+rnd(-sh,sh),P.z+rnd(-sh,sh));cam.rotation.set(pitch,yaw,0);
  lamp.position.copy(cam.position).add(new THREE.Vector3(.3,.25,0));{const f=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);lamp2.position.copy(cam.position).addScaledVector(f,2.5);lamp2.intensity=.45+Math.sin(now/130)*.05}
  swing=Math.max(0,swing-dt*5);const sw=Math.sin(swing*Math.PI),t=TOOL[G.sel];
- heldG.position.y=-.37+Math.sin(walkPh*.5)*.015-sw*.05;heldG.position.z=-.6-sw*(t.mode==='tap'?.22:.05);heldG.rotation.set(-sw*.5,sw*.2,0);
+ modeK+=((mode==='hoover'?1:0)-modeK)*Math.min(1,dt*9);const dn=modeK*.6;
+ heldG.position.y=-.37+Math.sin(walkPh*.5)*.015-sw*.05-dn;heldG.position.z=-.6-sw*(t.mode==='tap'?.22:.05);heldG.rotation.set(-sw*.5,sw*.2,0);
+ swingL=Math.max(0,swingL-dt*5);const sl=Math.sin(swingL*Math.PI);heldL.visible=G.sel==='fist';heldL.position.set(-heldG.position.x,-.37+Math.sin(walkPh*.5+1)*.015-sl*.05-dn,-.6-sl*.22);heldL.rotation.set(-sl*.5,-sl*.2,0);
+ heldG.visible=modeK<.98;hoovG.visible=modeK>.02;hoovG.position.y=-.5-(1-modeK)*.7+(hoovering?Math.sin(now/40)*.005:Math.sin(walkPh*.5)*.01);hoovG.userData.swirl.rotation.set(now/90,now/70,0);hoovG.userData.swirl.visible=hoovering;
  if(itemM&&itemM.userData.spin&&look.used&&look.id!==null)itemM.userData.spin.rotation.z+=dt*40;
- hoovG.visible=true;hoovG.position.y=hoovering?-.36+Math.sin(now/40)*.006:-.45;hoovG.userData.ring.rotation.z+=dt*(hoovering?25:2);
+ hoovG.userData.ring.rotation.z+=dt*(hoovering?25:2);
  beamT-=dt;if(beamT<=0)beam.visible=false;
  stepFx(dt);stepBooms(dt);drawDeb(now);stepLanterns();showZone();zoneT-=dt;if(zoneT<=0)$('zone').classList.remove('on');
  $('cn').textContent=fmt(G.coins);
  toastT-=dt;if(toastT<=0)$('toast').classList.remove('on');
  renderer.render(scene,cam);renderer.autoClear=false;renderer.clearDepth();renderer.render(hudScene,hudCam);renderer.autoClear=true}
-resize();renderHot();syncHelpers();
+resize();renderHot();setMode('smash',true);syncHelpers();
 for(let ci=-BASE;ci<=3;ci++)meshChunk(chunk(ci));
 addEventListener('pagehide',leaveSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveSave()});
 @@smooth@@
