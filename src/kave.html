@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kaden's Games">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Kaden's Kave</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a glowing, colourful cave that never ends; smash the wall, hoover up the rubble, buy bigger and louder tools
+   IDEA: first person; the wall is made of tiny blocks; every bit you knock off falls on the floor and is worth coins once hoovered up
+   LAYOUT: coins at the top, shop top-right, tools along the bottom, a big HOOVER button bottom-right */
+:root{color-scheme:dark;--ink:#24123a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#140a24;font:600 17px/1.25 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:#2b2140;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.btn{touch-action:manipulation;font:inherit;cursor:pointer;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(#fffef9,#efe3c6);color:#2b2140;box-shadow:0 4px 0 #0007;min-height:48px;min-width:48px;padding:4px 12px;font-size:18px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0007}
+#tl{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;display:flex;gap:8px;z-index:3}
+#tr{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;display:flex;gap:8px;z-index:3}
+#shopb{background:linear-gradient(#ffe680,#ffb21a);font-size:21px}
+#shopb.new{animation:glow 1s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px #fff7,0 0 26px 8px #ffd23f,0 4px 0 #0007;transform:scale(1.06)}}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;translate:-50% 0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#coins{background:linear-gradient(#fff6c2,#ffd23f);border:4px solid var(--ink);border-radius:999px;padding:4px 18px 4px 12px;font-size:28px;font-weight:700;box-shadow:0 4px 0 #0007;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#coins.bump{animation:bump .18s}
+@keyframes bump{50%{transform:scale(1.12)}}
+#plus{position:absolute;right:-8px;top:-10px;translate:100% 0;font-size:22px;font-weight:700;color:#fff36b;text-shadow:0 2px 0 #000,0 0 8px #ff9d00;opacity:0;transition:opacity .3s}
+#plus.on{opacity:1}
+#depth{background:#0009;color:#fff;border-radius:999px;padding:2px 12px;font-size:15px;white-space:nowrap}
+#hot{position:fixed;left:50%;translate:-50% 0;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:5px;padding:5px;background:#24123acc;border:3px solid #ffffff44;border-radius:16px;z-index:3}
+.slot{width:58px;height:58px;border:3px solid #ffffff44;border-radius:12px;background:#ffffff1a;font-size:32px;padding:0;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;position:relative}
+.slot.on{border-color:#ffd23f;background:#ffd23f55;transform:translateY(-5px)}
+.slot.lock{opacity:.35;filter:grayscale(1)}
+#hoov{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;z-index:3;font-size:17px;flex-direction:column;gap:0;padding:0;line-height:1;background:radial-gradient(circle at 40% 35%,#bff0ff,#2ec4f1 60%,#167fae);color:#fff;text-shadow:0 2px 0 #0006;border-color:#0b3a52}
+#hoov b{font-size:44px;line-height:1}
+#hoov.on{animation:spin .5s linear infinite;background:radial-gradient(circle at 40% 35%,#fff,#6fe6ff 60%,#2ec4f1)}
+@keyframes spin{to{rotate:360deg}}
+#hoov.full{animation:glow 1s ease-in-out infinite}
+#joy{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:4px solid #ffffffaa;background:#ffffff22;z-index:2;pointer-events:none;display:none}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#ffffffcc;border:3px solid #24123a55}
+#flash{position:fixed;inset:0;background:#fff3c4;opacity:0;pointer-events:none;z-index:2}
+#flash.go{animation:fl .45s ease-out}
+@keyframes fl{0%{opacity:0}15%{opacity:.7}100%{opacity:0}}
+#cross{position:fixed;left:50%;top:50%;width:20px;height:20px;margin:-10px;z-index:2;pointer-events:none;opacity:.7}
+#cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000}
+#cross::before{left:9px;top:2px;width:2px;height:16px}#cross::after{top:9px;left:2px;height:2px;width:16px}
+#toast{position:fixed;left:50%;top:calc(104px + env(safe-area-inset-top));translate:-50% 0;z-index:4;background:#fffef6;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;font-size:18px;box-shadow:0 3px 0 #0006;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1}
+#zone{position:fixed;left:50%;top:38%;translate:-50% -50%;z-index:4;pointer-events:none;text-align:center;opacity:0;transition:opacity .5s,transform .5s;transform:scale(.7)}
+#zone.on{opacity:1;transform:scale(1)}
+#zone b{display:block;font-size:clamp(40px,8vw,76px);color:#fff;text-shadow:0 4px 0 #24123a,0 0 24px var(--zc,#ffd23f);line-height:1}
+#zone span{font-size:22px;color:#fff;text-shadow:0 2px 0 #000}
+#combo{position:fixed;left:50%;top:62%;translate:-50% 0;z-index:3;pointer-events:none;font-size:30px;font-weight:700;color:#fff36b;text-shadow:0 3px 0 #24123a,0 0 12px #ff9d00;opacity:0;transition:opacity .25s}
+#combo.on{opacity:1}
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:#0008;z-index:8;padding:12px}
+[hidden]{display:none!important}
+.card{background:linear-gradient(#fffef9,#f3e8ff);border:4px solid var(--ink);border-radius:24px;padding:16px;width:min(760px,100%);max-height:calc(100vh - 24px);overflow:auto;text-align:center;box-shadow:0 8px 0 #0006;animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:.4}}
+.card h1{margin:0;font-size:clamp(38px,7vw,62px);line-height:1;color:#c56bff;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 3px 0 var(--ink),-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),0 7px 0 var(--ink)}
+.card h2{margin:4px 0 10px;font-size:24px}
+.card p{margin:6px 0;font-size:17px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0;text-align:center}
+.how div{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px;font-size:15px}.how b{display:block;font-size:32px}
+.go{font-size:24px;padding:8px 30px;background:linear-gradient(#6fdc78,#2f9e3c);color:#fff;border-color:#1f5e22;text-shadow:0 2px 0 #0004;margin-top:6px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0}
+.shop .sect{grid-column:1/-1;text-align:left;font-weight:700;font-size:19px;margin-top:4px}
+.item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:18px;background:linear-gradient(#ffffff,#fff3c4);font-size:15px;min-height:150px}
+.item .e{font-size:42px;line-height:1.1}
+.item .nm{font-weight:700;font-size:17px}
+.item .ds{font-size:12.5px;opacity:.8;min-height:2.5em}
+.item .pr{font-size:17px;font-weight:700;background:#24123a;color:#ffd23f;border-radius:999px;padding:2px 10px}
+.item.cant{filter:grayscale(.6);opacity:.65}
+.item.own{background:linear-gradient(#e7ffe4,#b9f0b0)}
+.item.own .pr{background:#2f9e3c;color:#fff}
+.item.buy{animation:glow 1.2s ease-in-out infinite}
+#qpic{font-size:clamp(30px,6vw,44px);margin:6px 0;line-height:1.3;word-break:break-word}
+#qtext{font-size:22px;font-weight:700}
+.ans{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.ans button{min-width:110px;min-height:80px;font-size:26px;flex-direction:column;padding:6px 12px;border-radius:18px}
+.ans button small{font-size:14px;opacity:.75}
+.ans button.wrong{animation:shake .35s;filter:grayscale(.8);opacity:.6}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#qres{font-size:22px;font-weight:700;min-height:1.3em;margin:4px 0}
+#menu .btn{margin:5px;font-size:20px}
+@media(max-height:520px){#hoov{width:92px;height:92px;bottom:calc(74px + env(safe-area-inset-bottom))}#hoov b{font-size:36px}.slot{width:50px;height:50px;font-size:28px}.card{padding:10px 12px}.card h1{font-size:34px}.how div{padding:4px;font-size:13px}#coins{font-size:22px}#toast{top:calc(84px + env(safe-area-inset-top))}}
+@media(max-width:560px){.slot{width:44px;height:44px;font-size:24px}#hot{gap:3px;padding:4px}#hoov{width:86px;height:86px}#hoov b{font-size:32px}}
+@@loader@@
+#loader{background:radial-gradient(circle at 50% 40%,#5b3fa0,#140a24)}#loader .ld{color:#fff}
+</style>
+</head>
+<body>
+<div id="loader"><div class="ld"><span class="le">💎</span>Kaden's Kave<i>Digging the tunnel<span>.</span><span>.</span><span>.</span></i></div></div>
+<div id="stage"></div>
+<div id="flash"></div><div id="cross"></div>
+<div id="joy"><i></i></div>
+<div id="tl"><a class="btn" href="index.html" id="home" aria-label="Home">🏠</a><button class="btn" id="menub" aria-label="Menu">☰</button></div>
+<div id="top"><div id="coins"><span>🪙</span><span id="cn">0</span><span id="plus"></span></div><div id="depth">📏 0m</div></div>
+<div id="tr"><button class="btn" id="shopb">🛒 Shop</button></div>
+<div id="toast"></div><div id="zone"><b></b><span></span></div><div id="combo"></div>
+<button class="btn" id="hoov" aria-label="Hoover"><b>🌪️</b>HOOVER</button>
+<div id="hot"></div>
+<div class="modal" id="start"><div class="card">
+ <h1>Kaden's Kave</h1>
+ <p>Smash the wall, hoover up the rocks, buy BIGGER tools!</p>
+ <div class="how">
+  <div><b>👈</b>Slide on the left to walk</div>
+  <div><b>👉</b>Drag on the right to look</div>
+  <div><b>👊</b>Tap the wall to smash it</div>
+  <div><b>🌪️</b>Hold HOOVER to suck up the rocks</div>
+  <div><b>🛒</b>Spend coins on pickaxes, drills, dynamite and rockets</div>
+  <div><b>🎁</b>Find treasure chests and shiny gems</div>
+ </div>
+ <button class="btn go" id="go">Dig! ▶</button>
+</div></div>
+<div class="modal" id="shop" hidden><div class="card">
+ <h2>🛒 The Kave Shop</h2><div class="shop" id="sgrid"></div>
+ <button class="btn go" id="sclose">Back to digging ⛏️</button>
+</div></div>
+<div class="modal" id="quiz" hidden><div class="card" style="width:min(620px,100%)">
+ <div id="qtext"></div><div id="qpic"></div>
+ <div class="ans" id="qans"></div><div id="qres"></div>
+ <button class="btn" id="qclose">Just take the coins</button>
+</div></div>
+<div class="modal" id="menu" hidden><div class="card" style="width:min(420px,100%)">
+ <h2>☰ Menu</h2>
+ <button class="btn" id="snd">🔊 Sound on</button><br>
+ <button class="btn" id="howb">❓ How to play</button><br>
+ <button class="btn" id="neww">🕳️ Start a new cave</button><br>
+ <button class="btn go" id="menuc">Keep digging ▶</button>
+</div></div>
+<script src="three.min.js"></script>
+<script>
+{
+@@keep@@
+const $=id=>document.getElementById(id);
+const KEY='kadenKave1';
+let G={mute:false,seed:(Math.random()*1e9)|0,coins:0,total:0,own:{fist:1},sel:'fist',up:{range:0,power:0,moles:0,robo:0,gold:0},best:0,ch:{},p:null,seen:0,chests:0};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.seed!==undefined){G=Object.assign(G,v);G.up=Object.assign({range:0,power:0,moles:0,robo:0,gold:0},v.up||{})}}catch(e){}
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const fmt=n=>Math.floor(n).toLocaleString('en-IE');
+
+/* ---------- sound ---------- */
+@@sound@@
+let noiseBuf=null;
+function noise(d=.3,f=800,vol=.2,q=1,type='lowpass'){if(G.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=noiseBuf;fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(ac.destination);s.start(t,Math.random()*.5);s.stop(t+d)}catch(e){}}
+// the hoover hum: a looping whoosh that fades in while the button is held
+let hum=null;
+function setHum(on){if(G.mute)on=false;try{if(on&&!hum){ac=ac||new (window.AudioContext||window.webkitAudioContext)();noise(.01,100,0);
+  const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),o=ac.createOscillator(),og=ac.createGain();s.buffer=noiseBuf;s.loop=true;fl.type='bandpass';fl.frequency.value=900;fl.Q.value=.8;
+  g.gain.value=0;g.gain.linearRampToValueAtTime(.11,ac.currentTime+.15);o.type='sawtooth';o.frequency.value=110;og.gain.value=.025;o.connect(og).connect(g);
+  s.connect(fl).connect(g).connect(ac.destination);s.start();o.start();hum={s,g,o,fl}}
+ else if(!on&&hum){const h=hum;hum=null;h.g.gain.linearRampToValueAtTime(0,ac.currentTime+.15);setTimeout(()=>{try{h.s.stop();h.o.stop()}catch(e){}},250)}}catch(e){}}
+let blipT=0;
+sfx.thud=()=>{tone(90+Math.random()*30,.12,'square',0,.09);noise(.12,600,.18)};
+sfx.crumble=n=>{noise(Math.min(.5,.12+n*.004),900+Math.random()*500,.16)};
+sfx.clink=()=>{tone(1500,.05,'square',0,.05);tone(1900,.06,'triangle',.03,.04)};
+sfx.boom=(big)=>{noise(big?1.6:1,big?300:500,.45);tone(55,big?1.2:.7,'sawtooth',0,.2);tone(40,big?1.4:.8,'square',.04,.15)};
+
+/* ---------- what the wall is made of ---------- */
+// every material: colour, how hard it is (the tool needs at least that much power), and coins per little block
+const M=[null,{n:'bedrock',c:'#3a2d4d',hard:99}];
+const mat=(n,c,hard,val,o={})=>{M.push(Object.assign({n,c,hard,val,id:M.length},o));return M.length-1};
+const DIRT=mat('dirt','#b06a32',1,1),CLAY=mat('clay','#ee9640',1,1),
+ STONE=mat('stone','#8f93a3',2,2),SLATE=mat('slate','#5f6478',2,2),
+ CRYS=mat('crystal rock','#6a46b8',3,4),CRYS2=mat('crystal rock','#3f5fc4',3,4),
+ LAVA=mat('lava rock','#4a2228',4,6),MAGMA=mat('magma','#ff6a1f',4,7,{glow:1}),
+ ICE=mat('ice','#9fe8ff',5,9),SNOWR=mat('packed snow','#e8f6ff',5,9),
+ CANDY=mat('candy rock','#ff8ad8',6,14),CANDY2=mat('mint rock','#7dffc8',6,14),
+ COAL=mat('coal','#26242c',0,5),COPPER=mat('copper','#e07b39',0,8,{shine:1}),IRON=mat('iron','#e8c8a8',0,12,{shine:1}),SILVER=mat('silver','#eef4ff',0,18,{glow:1}),
+ GOLD=mat('gold','#ffd23f',0,30,{glow:1}),AMETH=mat('amethyst','#c56bff',0,25,{glow:1}),RUBY=mat('ruby','#ff3b5c',0,50,{glow:1}),EMER=mat('emerald','#3dff8a',0,40,{glow:1}),
+ DIAM=mat('diamond','#5fe8ff',0,100,{glow:1}),STAR=mat('rainbow star','#ffffff',0,250,{glow:1,rainbow:1}),
+ CHESTW=mat('chest','#a8743c',0,0,{chest:1}),CHESTG=mat('chest','#ffd23f',0,0,{chest:1,glow:1}),
+ BOOM=mat('boom rock','#ff2e4d',0,3,{boom:1,glow:1}),COIN=mat('coin','#ffd23f',0,0,{glow:1});
+const MC=M.map(m=>m?new THREE.Color(m.c):null);
+// the zones: every 20 metres the cave changes, gets harder, and the rocks get worth more
+const ZONES=[
+ {n:'Dirt Tunnel',e:'🟫',a:DIRT,b:CLAY,ores:[[COAL,.03],[COPPER,.02],[GOLD,.003],[BOOM,.004]],fog:'#1a0d10',wall:'#6a4230',zc:'#ff9d3f'},
+ {n:'Stone Mines',e:'🪨',a:STONE,b:SLATE,ores:[[COAL,.02],[IRON,.02],[SILVER,.008],[BOOM,.005]],fog:'#11131c',wall:'#3a3d4c',zc:'#cfd6e6'},
+ {n:'Crystal Caves',e:'🔮',a:CRYS,b:CRYS2,ores:[[AMETH,.02],[SILVER,.012],[EMER,.007],[BOOM,.005]],fog:'#120a2a',wall:'#2a1a52',zc:'#c56bff'},
+ {n:'Lava Land',e:'🌋',a:LAVA,b:MAGMA,ores:[[GOLD,.016],[RUBY,.009],[BOOM,.007]],fog:'#1f0806',wall:'#3a1414',zc:'#ff6a1f'},
+ {n:'Ice Kingdom',e:'🧊',a:ICE,b:SNOWR,ores:[[DIAM,.01],[SILVER,.015],[EMER,.006],[BOOM,.005]],fog:'#0a1a2a',wall:'#2a5070',zc:'#5fe8ff'},
+ {n:'Candy Core',e:'🍭',a:CANDY,b:CANDY2,ores:[[STAR,.004],[GOLD,.014],[DIAM,.008],[BOOM,.007]],fog:'#2a0a24',wall:'#6a2a5a',zc:'#ff8ad8'}];
+const ZLEN=20;
+const zoneAt=zm=>Math.max(0,Math.floor(zm/ZLEN));
+const zoneInfo=zm=>{const k=zoneAt(zm);return{k,z:ZONES[k%ZONES.length],lap:Math.floor(k/ZONES.length)}};
+const lapMult=lap=>Math.pow(3,lap);
+
+/* ---------- the tunnel: tiny blocks, made chunk by chunk as Kaden digs forward (forward is +z) ---------- */
+const VS=.2,W=30,H=20,CD=16,BASE=3;   // block size, tunnel width and height in blocks, chunk depth, chunks of open cave behind the start
+const CSZ=W*H*CD;
+let SEED=G.seed;
+function hash3(x,y,z,s){let h=(x*374761393+y*668265263+z*1274126177+s*982451653)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967295}
+function vn(x,y,z,s){const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),xf=x-xi,yf=y-yi,zf=z-zi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf);
+ const l=(a,b,t)=>a+(b-a)*t,c=(dx,dy,dz)=>hash3(xi+dx,yi+dy,zi+dz,s);
+ return l(l(l(c(0,0,0),c(1,0,0),u),l(c(0,1,0),c(1,1,0),u),v),l(l(c(0,0,1),c(1,0,1),u),l(c(0,1,1),c(1,1,1),u),v),w)}
+const chunks=new Map();
+const li=(x,y,z)=>(z*H+y)*W+x;
+function chestsOf(ci){const out=[];if(ci<0)return out;const r=hash3(ci,7,1,SEED+5);if(r<.55){const w=5,h=4,d=4,x=2+Math.floor(hash3(ci,1,2,SEED+6)*(W-w-4)),y=Math.floor(hash3(ci,3,4,SEED+7)*(H-h-2)),z=ci*CD+2+Math.floor(hash3(ci,5,6,SEED+8)*(CD-d-4));out.push({x,y,z,w,h,d,id:ci})}return out}
+function genChunk(ci){const d=new Uint8Array(CSZ),z0=ci*CD;
+ if(ci>=0){for(let lz=0;lz<CD;lz++){const z=z0+lz,zi=zoneInfo(z*VS),Z=zi.z;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const n=vn(x/7,y/7,z/7,SEED),band=((y+Math.floor(vn(x/9,0,z/9,SEED+9)*6))>>2)&1;let b=(n+band*.18)>.6?Z.b:Z.a;
+    const r=hash3(x>>1,y>>1,z>>1,SEED+11);let acc=0;for(const[o,p]of Z.ores){acc+=p;if(r<acc){b=o;break}}
+    d[li(x,y,lz)]=b}}
+  for(const c of chestsOf(ci))for(let x=c.x;x<c.x+c.w;x++)for(let y=c.y;y<c.y+c.h;y++)for(let z=c.z;z<c.z+c.d;z++){const band=y===c.y+c.h-2||x===c.x||x===c.x+c.w-1;d[li(x,y,z-z0)]=band?CHESTG:CHESTW}}
+ // things Kaden already dug out
+ const s=G.ch[ci];if(s){const bits=atob(s);for(let i=0;i<CSZ;i++)if(bits.charCodeAt(i>>3)&(1<<(i&7)))d[i]=0}
+ return{ci,d,mesh:null,glow:null,dirty:true,removed:null}}
+function chunk(ci){let c=chunks.get(ci);if(!c){c=genChunk(ci);chunks.set(ci,c)}return c}
+function get(x,y,z){if(x<0||x>=W||y<0||y>=H)return 1;const ci=Math.floor(z/CD);if(ci<-BASE)return 1;return chunk(ci).d[li(x,y,z-ci*CD)]}
+function clear(x,y,z){const ci=Math.floor(z/CD),c=chunk(ci),i=li(x,y,z-ci*CD);c.d[i]=0;c.dirty=true;if(!c.removed){c.removed=new Uint8Array(CSZ>>3);const s=G.ch[ci];if(s){const b=atob(s);for(let k=0;k<b.length;k++)c.removed[k]=b.charCodeAt(k)}}c.removed[i>>3]|=1<<(i&7);c.saveMe=true;
+ const lz=z-ci*CD;if(lz===0)chunk(ci-1).dirty=true;if(lz===CD-1)chunk(ci+1).dirty=true;dirtySave=true}
+function packChunks(){chunks.forEach(c=>{if(!c.saveMe)return;let s='';for(let k=0;k<c.removed.length;k++)s+=String.fromCharCode(c.removed[k]);G.ch[c.ci]=btoa(s);c.saveMe=false})}
+
+/* ---------- three ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('stage').appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#1c0f12');scene.fog=new THREE.Fog('#1c0f12',5,30);
+const cam=new THREE.PerspectiveCamera(75,1,.05,120);cam.rotation.order='YXZ';scene.add(cam);
+scene.add(new THREE.HemisphereLight(0xffe9d0,0x442a66,.5));const lamp=new THREE.PointLight(0xfff1d6,.95,16,1.3);scene.add(lamp);const lamp2=new THREE.PointLight(0xffb84a,.45,9,1.6);scene.add(lamp2);
+const voxMat=new THREE.MeshLambertMaterial({vertexColors:true});
+const glowMat=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});
+const LMC={};const LM=c=>LMC[c]||(LMC[c]=new THREE.MeshLambertMaterial({color:c}));
+const BM=(c,o={})=>new THREE.MeshBasicMaterial(Object.assign({color:c},o));
+
+/* ---------- turning a chunk of tiny blocks into a mesh ---------- */
+const DIRS=[[-1,0,0,.86],[1,0,0,.86],[0,-1,0,.7],[0,1,0,1.05],[0,0,-1,.9],[0,0,1,.95]];
+// corners of each face (unit cube), in an order that faces outwards
+const FC=[[[0,0,0],[0,0,1],[0,1,0],[0,1,1]],[[1,0,1],[1,0,0],[1,1,1],[1,1,0]],[[0,0,1],[0,0,0],[1,0,1],[1,0,0]],[[0,1,0],[0,1,1],[1,1,0],[1,1,1]],[[1,0,0],[0,0,0],[1,1,0],[0,1,0]],[[0,0,1],[1,0,1],[0,1,1],[1,1,1]]];
+const tmpC=new THREE.Color(),RAIN=['#ff3b5c','#ff9d3f','#ffd23f','#3dff8a','#5fe8ff','#c56bff'].map(c=>new THREE.Color(c));
+function wallCol(x,y,z,out){const zi=zoneInfo(Math.max(0,z*VS));out.set(y<0?'#2a1c30':zi.z.wall);const k=.8+hash3(x>>1,y>>1,z>>1,SEED+3)*.35;out.multiplyScalar(k);return out}
+function voxCol(b,x,y,z,out){const m=M[b];if(m.rainbow)out.copy(RAIN[(x+y+z)%6]);else out.copy(MC[b]);if(!m.glow){const k=.78+hash3(x,y,z,SEED+1)*.4;out.multiplyScalar(k)}else if(hash3(x,y,z,SEED+2)<.25)out.lerp(tmpC.set('#ffffff'),.45);return out}
+function meshChunk(c){const P=[[],[]],C=[[],[]],N=[[],[]],z0=c.ci*CD;
+ const face=(k,x,y,z,f,col,sh)=>{const p=P[k],cc=C[k],nn=N[k],D=DIRS[f];const q=FC[f];const idx=[0,1,2,2,1,3];for(const i of idx){const v=q[i];p.push((x+v[0])*VS,(y+v[1])*VS,(z+v[2])*VS);cc.push(col.r*sh,col.g*sh,col.b*sh);nn.push(D[0],D[1],D[2])}};
+ for(let lz=0;lz<CD;lz++){const z=z0+lz;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const b=c.d[li(x,y,lz)];
+  if(b){const glow=M[b].glow?1:0;for(let f=0;f<6;f++){const D=DIRS[f],n=get(x+D[0],y+D[1],z+D[2]);if(n)continue;voxCol(b,x,y,z,tmpC);face(glow,x,y,z,f,tmpC,glow?Math.max(.85,D[3]):D[3])}}
+  else for(let f=0;f<6;f++){const D=DIRS[f],nx=x+D[0],ny=y+D[1],nz=z+D[2];if(nx>=0&&nx<W&&ny>=0&&ny<H&&Math.floor(nz/CD)>=-BASE)continue;
+   // the tunnel's walls, floor, ceiling and the back wall: draw the side of the rock that faces this open space
+   wallCol(nx,ny,nz,tmpC);face(0,nx,ny,nz,f^1,tmpC,DIRS[f^1][3])}}}
+ [0,1].forEach(k=>{const old=k?c.glow:c.mesh;if(old){scene.remove(old);old.geometry.dispose()}let m=null;
+  if(P[k].length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P[k],3));g.setAttribute('color',new THREE.Float32BufferAttribute(C[k],3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N[k],3));g.computeBoundingSphere();m=new THREE.Mesh(g,k?glowMat:voxMat);scene.add(m)}
+  if(k)c.glow=m;else c.mesh=m});c.dirty=false}
+function dropMesh(c){[c.mesh,c.glow].forEach(m=>{if(m){scene.remove(m);m.geometry.dispose()}});c.mesh=c.glow=null;c.dirty=true}
+
+/* ---------- the player ---------- */
+const P=new THREE.Vector3(W*VS/2,0,-2),V=new THREE.Vector3();let yaw=0,pitch=-.05,onGround=true,walkPh=0;
+// yaw 0 looks down -z in three.js, so turn round to face the wall (+z)
+yaw=Math.PI;
+if(G.p){P.set(G.p[0],G.p[1],G.p[2]);yaw=G.p[3];pitch=G.p[4]}
+const HW=.25,PH=1.6,EYE=1.45,STEP=.45;
+function solidW(x,y,z){return get(Math.floor(x/VS),Math.floor(y/VS),Math.floor(z/VS))!==0}
+function collides(px=P.x,py=P.y,pz=P.z){if(py<-.001)return true;
+ for(let x=Math.floor((px-HW)/VS);x<=Math.floor((px+HW-1e-4)/VS);x++)for(let y=Math.floor(py/VS);y<=Math.floor((py+PH-1e-4)/VS);y++)for(let z=Math.floor((pz-HW)/VS);z<=Math.floor((pz+HW-1e-4)/VS);z++)if(get(x,y,z))return true;return false}
+function moveH(a,d){if(!d)return;P[a]+=d;if(!collides())return;
+ // step up onto little ledges of rubble
+ for(let s=VS;s<=STEP+1e-6;s+=VS){P.y+=s;if(!collides()){return}P.y-=s}P[a]-=d}
+function moveV(d){P.y+=d;if(!collides()){onGround=false;return}if(d<0){P.y=Math.max(0,Math.floor(P.y/VS+1e-6)*VS+VS);if(collides())P.y-=VS;if(P.y<0)P.y=0;onGround=true}else P.y-=d;V.y=0}
+
+/* ---------- pointing at the wall ---------- */
+const rayc=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function rayAt(sx,sy){const r=renderer.domElement.getBoundingClientRect();ndc.set((sx-r.left)/r.width*2-1,-(sy-r.top)/r.height*2+1);rayc.setFromCamera(ndc,cam);return rayc.ray}
+function cast(o,d,reach){let x=Math.floor(o.x/VS),y=Math.floor(o.y/VS),z=Math.floor(o.z/VS);const sx=Math.sign(d.x),sy=Math.sign(d.y),sz=Math.sign(d.z),td=v=>v?Math.abs(VS/v):Infinity;
+ let tx=d.x?((sx>0?(x+1)*VS-o.x:o.x-x*VS)/Math.abs(d.x)):Infinity,ty=d.y?((sy>0?(y+1)*VS-o.y:o.y-y*VS)/Math.abs(d.y)):Infinity,tz=d.z?((sz>0?(z+1)*VS-o.z:o.z-z*VS)/Math.abs(d.z)):Infinity,t=0;
+ for(let i=0;i<400&&t<=reach;i++){const b=get(x,y,z);if(b)return{x,y,z,b,t,p:o.clone().addScaledVector(d,t)};
+  if(y<-1)return{x,y,z,b:1,t,p:o.clone().addScaledVector(d,t)};
+  if(tx<ty&&tx<tz){x+=sx;t=tx;tx+=td(d.x)}else if(ty<tz){y+=sy;t=ty;ty+=td(d.y)}else{z+=sz;t=tz;tz+=td(d.z)}}return null}
+
+/* ---------- rubble on the floor: every bit is worth coins once it's hoovered up ---------- */
+const MAXD=1800,dIM=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,.13,.13),new THREE.MeshLambertMaterial(),MAXD);dIM.setColorAt(0,new THREE.Color());dIM.count=0;dIM.frustumCulled=false;scene.add(dIM);
+const deb=[];const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E3=new THREE.Euler(),S3=new THREE.Vector3(),T3=new THREE.Vector3();
+function addDeb(x,y,z,b,val,vx,vy,vz,s=1){if(deb.length>=MAXD){const o=deb.shift();earn(o.v,true)}deb.push({x,y,z,vx,vy,vz,b,v:val,rx:Math.random()*6,ry:Math.random()*6,s:s*rnd(.75,1.25),rest:false,suck:false,col:voxCol(b,x*7|0,y*7|0,z*7|0,new THREE.Color())})}
+function stepDeb(dt){const XM=W*VS;
+ for(const d of deb){if(d.suck)continue;
+  if(d.rest){if(d.y>.08&&!solidW(d.x,d.y-.08,d.z))d.rest=false;else continue}
+  d.vy-=22*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.rx+=d.vx*dt*3;d.ry+=d.vz*dt*3;
+  if(d.x<.07){d.x=.07;d.vx=Math.abs(d.vx)*.4}if(d.x>XM-.07){d.x=XM-.07;d.vx=-Math.abs(d.vx)*.4}if(d.y>H*VS-.07){d.y=H*VS-.07;d.vy=-Math.abs(d.vy)*.3}
+  if(d.z<-BASE*CD*VS+.07){d.z=-BASE*CD*VS+.07;d.vz=Math.abs(d.vz)*.4}
+  let hit=false;if(d.y<.065){d.y=.065;hit=true}else if(solidW(d.x,d.y-.065,d.z)){d.y=(Math.floor((d.y-.065)/VS)+1)*VS+.065;hit=true}
+  if(solidW(d.x,d.y,d.z)){d.vx*=-.3;d.vz*=-.3;d.x+=d.vx*dt*2;d.z+=d.vz*dt*2}
+  if(hit){if(d.vy<-2.5){d.vy*=-.32;d.vx*=.6;d.vz*=.6}else{d.vy=0;d.vx*=.5;d.vz*=.5;if(Math.abs(d.vx)+Math.abs(d.vz)<.15)d.rest=true}}}}
+function drawDeb(now){let i=0;for(const d of deb){const s=d.s*(d.suck?Math.max(.35,Math.min(1,d.sd||1)):1);E3.set(d.rx,d.ry,0);Q.setFromEuler(E3);S3.set(s,s,s);T3.set(d.x,d.y,d.z);M4.compose(T3,Q,S3);dIM.setMatrixAt(i,M4);
+  if(M[d.b].rainbow)d.col.copy(RAIN[((now/120|0)+i)%6]);dIM.setColorAt(i,d.col);i++}
+ dIM.count=i;dIM.instanceMatrix.needsUpdate=true;if(dIM.instanceColor)dIM.instanceColor.needsUpdate=true}
+
+/* ---------- sparks and smoke (just for show) ---------- */
+const MAXF=500,fIM=new THREE.InstancedMesh(new THREE.BoxGeometry(.07,.07,.07),new THREE.MeshBasicMaterial({fog:false}),MAXF);fIM.setColorAt(0,new THREE.Color());fIM.count=0;fIM.frustumCulled=false;scene.add(fIM);
+const fx=[];
+function spark(x,y,z,c,n=8,pow=3,life=.6,g=-8,size=1){for(let k=0;k<n;k++){if(fx.length>=MAXF)fx.shift();fx.push({x,y,z,vx:rnd(-pow,pow),vy:rnd(-pow*.3,pow),vz:rnd(-pow,pow),life:rnd(life*.5,life),max:life,c:new THREE.Color(c),g,s:size})}}
+function stepFx(dt){let i=0;for(let k=fx.length-1;k>=0;k--){const f=fx[k];f.life-=dt;if(f.life<=0){fx.splice(k,1);continue}f.vy+=f.g*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt}
+ for(const f of fx){const s=f.s*Math.min(1,f.life/f.max*2);M4.makeScale(s,s,s).setPosition(f.x,f.y,f.z);fIM.setMatrixAt(i,M4);fIM.setColorAt(i,f.c);i++}
+ fIM.count=i;fIM.instanceMatrix.needsUpdate=true;if(fIM.instanceColor)fIM.instanceColor.needsUpdate=true}
+
+/* ---------- smashing: break the little blocks in a ball, if the tool is strong enough ---------- */
+let tooHardT=0,shake=0;
+function smash(p,r,power,kick,opts={}){const cx=p.x/VS,cy=p.y/VS,cz=p.z/VS,rv=r/VS,rv2=rv*rv,got=[],chests=new Set(),booms=[];let hard=0,hardest=0;
+ for(let x=Math.max(0,Math.floor(cx-rv));x<=Math.min(W-1,Math.floor(cx+rv));x++)for(let y=Math.max(0,Math.floor(cy-rv));y<=Math.min(H-1,Math.floor(cy+rv));y++)for(let z=Math.floor(cz-rv);z<=Math.floor(cz+rv);z++){
+  const dx=x+.5-cx,dy=y+.5-cy,dz=z+.5-cz;if(dx*dx+dy*dy+dz*dz>rv2)continue;const b=get(x,y,z);if(b<2)continue;const m=M[b];
+  if(m.chest){chests.add(Math.floor(z/CD));continue}
+  if(m.boom){booms.push([x,y,z]);continue}
+  const need=m.hard||hardAt(z);if(need>power){hard++;hardest=Math.max(hardest,need);continue}
+  clear(x,y,z);got.push(b,x,y,z)}
+ const n=got.length/4;
+ if(n){// make the rubble: up to a limit of pieces, each carrying the coins of the blocks it stands for
+  const k=Math.min(n,opts.cap||140),step=n/k;let made=0;
+  for(let j=0;j<k;j++){let v=0;const a=Math.floor(j*step),e=Math.floor((j+1)*step);for(let q=a;q<e;q++){const b=got[q*4],z=got[q*4+3];v+=M[b].val*lapMult(zoneInfo(z*VS).lap)}
+   const b=got[a*4],x=(got[a*4+1]+.5)*VS,y=(got[a*4+2]+.5)*VS,z=(got[a*4+3]+.5)*VS,ox=x-p.x,oy=y-p.y,oz=z-p.z,ol=Math.hypot(ox,oy,oz)||1;
+   addDeb(x,y,z,b,v,ox/ol*kick+rnd(-1,1),oy/ol*kick+rnd(0,2),oz/ol*kick-rnd(.5,2),Math.min(2.2,1+Math.sqrt(e-a-1)*.25));made++}
+  const zm=got[3]*VS;if(zm>G.best){G.best=zm}
+  // a sparkle when a shiny gem comes out
+  for(let q=0;q<n&&q<60;q++){const b=got[q*4];if(M[b].glow&&M[b].val>=18){spark((got[q*4+1]+.5)*VS,(got[q*4+2]+.5)*VS,(got[q*4+3]+.5)*VS,M[b].c,6,2.5,.7,-3);if(!opts.quiet&&Math.random()<.3)tone(1600+Math.random()*800,.08,'triangle',0,.05)}}
+  if(!opts.quiet)sfx.crumble(n)}
+ chests.forEach(openChest);
+ booms.forEach(([x,y,z],i)=>{clear(x,y,z);setTimeout(()=>explode(new THREE.Vector3((x+.5)*VS,(y+.5)*VS,(z+.5)*VS),1.5,7,true),120+i*60)});
+ if(hard&&!n&&!chests.size&&!booms.length&&!opts.quiet){sfx.clink();spark(p.x,p.y,p.z,'#ffffff',6,2,.3);if(tooHardT<=0){tooHardT=3;const t=TOOLS.find(t=>t.power>=hardest);toast(`🪨 Too hard! ${t?`You need the ${t.e} ${t.n} – get it in the 🛒 Shop`:'Keep going!'}`);$('shopb').classList.add('new')}}
+ return n}
+const hardAt=z=>ZONES[zoneInfo(z*VS).k%ZONES.length]&&M[ZONES[zoneInfo(z*VS).k%ZONES.length].a].hard;
+function openChest(ci){const c=chestsOf(ci)[0];if(!c)return;for(let x=c.x;x<c.x+c.w;x++)for(let y=c.y;y<c.y+c.h;y++)for(let z=c.z;z<c.z+c.d;z++)if(M[get(x,y,z)]?.chest)clear(x,y,z);
+ const zi=zoneInfo(c.z*VS),prize=Math.round(150*(zi.k+1)*lapMult(zi.lap)*(1+G.up.gold*.5)),cx=(c.x+c.w/2)*VS,cy=(c.y+c.h/2)*VS,cz=(c.z+c.d/2)*VS,n=40;
+ for(let i=0;i<n;i++)addDeb(cx,cy,cz,COIN,prize/n/(1+G.up.gold*.5),rnd(-3,3),rnd(2,6),rnd(-4,-.5),1.2);
+ for(let i=0;i<4;i++)spark(cx,cy,cz,pick(['#ffd23f','#ffffff','#ff8ad8','#5fe8ff']),14,4,1,-6,1.6);
+ G.chests++;dirtySave=true;sfx.level();flash();toast(`🎁 TREASURE CHEST! ${fmt(prize)} gold coins – hoover them up!`);setTimeout(()=>askBonus(prize),1500)}
+
+/* ---------- explosions ---------- */
+const booms=[];
+function explode(p,r,power,chain){const n=smash(p,r,power,6+r*3,{cap:Math.round(120+r*60),quiet:true});
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),BM('#ffb21a',{transparent:true,opacity:.9,fog:false,depthWrite:false,blending:THREE.AdditiveBlending}));m.position.copy(p);scene.add(m);booms.push({m,t:0,r});
+ for(let i=0;i<3;i++)spark(p.x,p.y,p.z,pick(['#ffd23f','#ff6a1f','#ff2e4d','#ffffff']),18,4+r*2,.8,-5,1.8);spark(p.x,p.y,p.z,'#6b5a72',20,2,1.5,1,2.6);
+ shake=Math.max(shake,Math.min(.8,.25+r*.15)*Math.max(.3,1-p.distanceTo(cam.position)/25));sfx.boom(r>2.5);if(r>1.2)flash();return n}
+function stepBooms(dt){for(let i=booms.length-1;i>=0;i--){const b=booms[i];b.t+=dt;const k=b.t/.45;b.m.scale.setScalar(b.r*(.3+k*1.1));b.m.material.opacity=Math.max(0,.9*(1-k));if(k>=1){scene.remove(b.m);b.m.geometry.dispose();booms.splice(i,1)}}}
+function flash(){const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+
+/* ---------- the tools ---------- */
+const TOOLS=[
+ {id:'fist',n:'Fist',e:'👊',price:0,power:1,r:.34,reach:2.4,mode:'tap',cd:.2,d:'Punch the wall! Good for dirt'},
+ {id:'pick',n:'Pickaxe',e:'⛏️',price:250,power:2,r:.5,reach:2.8,mode:'tap',cd:.22,d:'Bigger bites, breaks stone'},
+ {id:'drill',n:'Drill',e:'⚙️',price:1500,power:3,r:.46,reach:2.6,mode:'hold',cd:.07,d:'Hold to drill! Breaks crystal'},
+ {id:'tnt',n:'Dynamite',e:'🧨',price:6000,power:4,r:1.35,mode:'throw',cd:.7,d:'Throw it and run! Breaks lava rock'},
+ {id:'rpg',n:'Rocket',e:'🚀',price:25000,power:5,r:2.1,mode:'rocket',cd:1,d:'WHOOSH… BOOM! Breaks ice'},
+ {id:'laser',n:'Laser',e:'⚡',price:90000,power:6,r:.6,reach:16,mode:'beam',cd:.05,d:'Hold for a super beam. Breaks candy'},
+ {id:'mega',n:'Mega Bomb',e:'💣',price:300000,power:7,r:3.3,mode:'throw',cd:2,d:'The BIGGEST boom of all'}];
+const TOOL=Object.fromEntries(TOOLS.map(t=>[t.id,t]));
+const UPS=[
+ {id:'range',n:'Hoover reach',e:'🌪️',max:6,price:l=>Math.round(150*Math.pow(3,l)),d:l=>`Sucks from ${(2.6+l*1.3).toFixed(1)}m away`},
+ {id:'power',n:'Turbo hoover',e:'💨',max:6,price:l=>Math.round(250*Math.pow(3,l)),d:()=>'Sucks rocks in faster'},
+ {id:'gold',n:'Golden hoover',e:'✨',max:6,price:l=>Math.round(800*Math.pow(3.5,l)),d:l=>`Every rock is worth ×${(1+(l+1)*.5).toFixed(1)}`},
+ {id:'moles',n:'Digger mole',e:'🐹',max:6,price:l=>Math.round(1200*Math.pow(2.6,l)),d:()=>'A little helper who digs for you'},
+ {id:'robo',n:'Robo-hoover',e:'🤖',max:4,price:l=>Math.round(3000*Math.pow(3,l)),d:()=>'Zooms round the floor hoovering for you'}];
+const hRange=()=>2.6+G.up.range*1.3,hPow=()=>22+G.up.power*14,goldMul=()=>1+G.up.gold*.5;
+let cool=0;
+function useTool(sx,sy,held){const t=TOOL[G.sel];if(cool>0)return;cool=t.cd;const ray=rayAt(sx,sy);swing=1;
+ if(t.mode==='tap'||t.mode==='hold'){const h=cast(ray.origin,ray.direction,t.reach);if(!h){if(!held)tone(200,.04,'triangle',0,.03);return}
+  if(h.b===1){sfx.clink();spark(h.p.x,h.p.y,h.p.z,'#ffffff',5,2,.3);return}
+  const p=h.p.clone().addScaledVector(ray.direction,t.r*.35);const n=smash(p,t.r,t.power,t.mode==='hold'?1.5:2.5,{quiet:held&&Math.random()<.6});
+  if(t.mode==='tap'){sfx.thud();shake=Math.max(shake,.05)}else{tone(140+Math.random()*40,.06,'sawtooth',0,.05)}
+  spark(h.p.x,h.p.y,h.p.z,M[h.b]?.c||'#fff',t.mode==='hold'?2:5,2,.4)}
+ else if(t.mode==='beam'){const h=cast(ray.origin,ray.direction,t.reach);beam.visible=true;beamT=.12;const end=h?h.p:ray.origin.clone().addScaledVector(ray.direction,t.reach);setBeam(end);
+  if(h&&h.b!==1)smash(end.clone().addScaledVector(ray.direction,.2),t.r,t.power,2,{quiet:Math.random()<.7});if(h)spark(end.x,end.y,end.z,pick(['#5fe8ff','#ffffff','#c56bff']),4,2.5,.3);tone(880+Math.random()*200,.05,'sine',0,.03)}
+ else if(t.mode==='throw'){const o=cam.position.clone().addScaledVector(ray.direction,.5);const v=ray.direction.clone().multiplyScalar(t.id==='mega'?11:14);v.y+=2.5;throwIt(t,o,v);tone(300,.08,'triangle',0,.06)}
+ else if(t.mode==='rocket'){const o=cam.position.clone().addScaledVector(ray.direction,.6);o.y-=.15;launch(t,o,ray.direction.clone());noise(.5,1800,.18,1,'bandpass')}}
+// thrown dynamite and bombs, and rockets
+const shots=[];
+function stickMesh(t){const g=new THREE.Group();if(t.id==='mega'){const s=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),LM('#2b2b33'));g.add(s);const f=new THREE.Mesh(new THREE.BoxGeometry(.06,.18,.06),LM('#d9c3a0'));f.position.y=.32;g.add(f)}
+ else{const s=new THREE.Mesh(new THREE.BoxGeometry(.1,.38,.1),LM('#e2363b'));g.add(s);const f=new THREE.Mesh(new THREE.BoxGeometry(.03,.1,.03),LM('#d9c3a0'));f.position.y=.24;g.add(f)}scene.add(g);return g}
+function throwIt(t,o,v){shots.push({t,m:stickMesh(t),p:o,v,fuse:t.id==='mega'?1.6:1.1,stuck:false,kind:'throw'})}
+function launch(t,o,d){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.5),LM('#9aa5ae'));g.add(b);const n=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.16),LM('#e2363b'));n.position.z=-.3;g.add(n);
+ [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,c])=>{const f=new THREE.Mesh(new THREE.BoxGeometry(a?.16:.03,c?.16:.03,.12),LM('#ffd23f'));f.position.set(a*.08,c*.08,.2);g.add(f)});
+ g.position.copy(o);g.lookAt(o.clone().sub(d));scene.add(g);shots.push({t,m:g,p:o,v:d.multiplyScalar(26),kind:'rocket',life:3})}
+function stepShots(dt){for(let i=shots.length-1;i>=0;i--){const s=shots[i];
+ if(s.kind==='rocket'){const np=s.p.clone().addScaledVector(s.v,dt);const h=cast(s.p,s.v.clone().normalize(),s.v.length()*dt+.1);s.life-=dt;spark(s.p.x,s.p.y,s.p.z,Math.random()<.5?'#ffb21a':'#8a7a90',2,.6,.6,.5,1.4);
+  if(h||s.life<=0){explode(h?h.p:s.p,s.t.r,s.t.power);scene.remove(s.m);shots.splice(i,1);continue}s.p.copy(np);s.m.position.copy(np);continue}
+ if(!s.stuck){s.v.y-=16*dt;const np=s.p.clone().addScaledVector(s.v,dt);if(np.y<.15||solidW(np.x,np.y,np.z)||np.x<.1||np.x>W*VS-.1){s.stuck=true;s.v.set(0,0,0);if(np.y<.15)s.p.y=.15}else s.p.copy(np);s.m.rotation.x+=dt*10}
+ s.fuse-=dt;s.m.position.copy(s.p);if(Math.random()<.6)spark(s.p.x,s.p.y+.25,s.p.z,Math.random()<.5?'#ffd23f':'#ff6a1f',1,1,.3,2);if(Math.random()<.3)tone(1400,.02,'square',0,.02);
+ if(s.fuse<=0){explode(s.p,s.t.r,s.t.power);scene.remove(s.m);shots.splice(i,1)}}}
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.03,.05,1,6),BM('#7ff7ff',{transparent:true,opacity:.9,fog:false,blending:THREE.AdditiveBlending,depthWrite:false}));beam.visible=false;scene.add(beam);let beamT=0;
+function setBeam(end){const st=cam.position.clone().add(new THREE.Vector3(.22,-.18,-.5).applyQuaternion(cam.quaternion)),mid=st.clone().add(end).multiplyScalar(.5),len=st.distanceTo(end);
+ beam.position.copy(mid);beam.scale.set(1,len,1);beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().sub(st).normalize());beam.material.color.setHSL((performance.now()/600)%1,.9,.7)}
+
+/* ---------- the hoover ---------- */
+let hoovering=false,combo=0,comboT=0,earnAcc=0,earnT=0;
+function earn(v,silent){const g=v*goldMul();G.coins+=g;G.total+=g;dirtySave=true;if(!silent){earnAcc+=g;earnT=.8}}
+function stepHoover(dt,now){const on=hoovering;$('hoov').classList.toggle('on',on);setHum(on);
+ const nz=cam.position.clone().add(new THREE.Vector3(-.18,-.32,-.45).applyQuaternion(cam.quaternion)),fw=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion),R=hRange(),A=hPow();let got=0;
+ for(let i=deb.length-1;i>=0;i--){const d=deb[i];const dx=nz.x-d.x,dy=nz.y-d.y,dz=nz.z-d.z,dist=Math.hypot(dx,dy,dz);
+  if(on&&!d.suck&&dist<R){const dot=-(dx*fw.x+dy*fw.y+dz*fw.z)/dist;if(dot>.25||dist<1.3){d.suck=true;d.vx=d.vy=d.vz=0}}
+  if(d.suck){if(!on&&dist>.6){d.suck=false;d.rest=false;continue}const k=A*dt;d.vx+=dx/dist*k;d.vy+=dy/dist*k+(.5*dt);d.vz+=dz/dist*k;d.vx*=.94;d.vy*=.94;d.vz*=.94;
+   d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.rx+=dt*15;d.sd=dist;
+   if(dist<.35){deb.splice(i,1);earn(d.v);got++;combo++;comboT=1.2}}}
+ if(got){$('coins').classList.remove('bump');void $('coins').offsetWidth;$('coins').classList.add('bump');blipT-=dt;if(blipT<=0){blipT=.05;tone(500+Math.min(combo,60)*22,.05,'square',0,.035)}
+  if(combo>0&&combo%50===0){tone(1568,.15,'triangle',0,.08);tone(2093,.2,'triangle',.08,.08)}}
+ comboT-=dt;if(comboT<=0)combo=0;
+ $('combo').textContent=combo>=10?`🌪️ ×${combo} COMBO!`:'';$('combo').classList.toggle('on',combo>=10)}
+
+/* ---------- helpers: digger moles and robo-hoovers ---------- */
+const moles=[],robos=[];
+function moleMesh(){const g=new THREE.Group(),bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?LM(c):c);m.position.set(x,y,z);g.add(m);return m};
+ bx(.4,.34,.5,'#6b4a3a',0,.2,0);bx(.3,.28,.26,'#7d5a46',0,.3,.3);bx(.1,.08,.08,'#ff8ad8',0,.3,.46);[-1,1].forEach(a=>{bx(.05,.05,.02,'#111',a*.08,.38,.43);bx(.12,.05,.14,'#f2c4b0',a*.17,.08,.32)});
+ bx(.34,.1,.34,'#ffd23f',0,.48,.26);bx(.08,.08,.04,BM('#fff7b0'),0,.5,.44);scene.add(g);return g}
+function roboMesh(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.32,.14,16),LM('#e8eef5'));b.position.y=.08;g.add(b);const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.06,12),BM('#2ec4f1'));t.position.y=.17;g.add(t);
+ const e=new THREE.Mesh(new THREE.BoxGeometry(.3,.04,.06),BM('#3dff8a'));e.position.set(0,.12,.3);g.add(e);scene.add(g);return g}
+function syncHelpers(){while(moles.length<G.up.moles){const m={g:moleMesh(),x:rnd(.6,W*VS-.6),y:0,z:P.z+1,tx:0,tz:0,tgt:null,t:rnd(.5,1.5),bites:0};m.g.position.set(m.x,0,m.z);moles.push(m)}
+ while(robos.length<G.up.robo){const r={g:roboMesh(),x:P.x+rnd(-1,1),y:0,z:P.z-1,a:0};robos.push(r)}}
+function front(x,yb){// how far forward the wall starts at this spot
+ const o=new THREE.Vector3(x,yb,Math.max(P.z-3,-BASE*CD*VS+.3));const h=cast(o,new THREE.Vector3(0,0,1),40);return h&&h.b!==1?h:null}
+function stepHelpers(dt,now){
+ for(const m of moles){m.t-=dt;
+  if(!m.tgt||m.bites>=6){m.tgt=front(rnd(.4,W*VS-.4),rnd(.15,.9));m.bites=0}
+  if(m.tgt){const tx=m.tgt.p.x,tz=m.tgt.p.z-.45,dx=tx-m.x,dz=tz-m.z,dd=Math.hypot(dx,dz);
+   if(dd>.15){const sp=Math.min(dd,3*dt);m.x+=dx/dd*sp;m.z+=dz/dd*sp;m.g.rotation.y=Math.atan2(dx,dz);m.g.position.y=Math.abs(Math.sin(now/90))*.05}
+   else if(m.t<=0){m.t=1.1;m.bites++;const n=smash(m.tgt.p.clone().add(new THREE.Vector3(0,0,.15)),.32,7,1.5,{quiet:true,cap:20});if(n&&Math.random()<.5)tone(300+Math.random()*100,.05,'square',0,.025);m.tgt=front(m.tgt.p.x,m.tgt.p.y)}}
+  if(Math.hypot(m.x-P.x,m.z-P.z)>30){m.x=P.x;m.z=P.z+1;m.tgt=null}
+  m.g.position.x=m.x;m.g.position.z=m.z}
+ for(const r of robos){let best=null,bd=1e9;for(const d of deb){if(!d.rest||d.suck)continue;const dd=Math.hypot(d.x-r.x,d.z-r.z);if(dd<bd&&Math.hypot(d.x-P.x,d.z-P.z)<14){bd=dd;best=d}}
+  if(best){const dx=best.x-r.x,dz=best.z-r.z,dd=Math.hypot(dx,dz)||1,sp=Math.min(dd,3.2*dt);r.x+=dx/dd*sp;r.z+=dz/dd*sp;r.a=Math.atan2(dx,dz)}
+  for(let i=deb.length-1;i>=0;i--){const d=deb[i];if(!d.suck&&d.y<.6&&Math.hypot(d.x-r.x,d.z-r.z)<.45){deb.splice(i,1);earn(d.v);if(Math.random()<.3)tone(900+Math.random()*300,.03,'square',0,.02)}}
+  if(Math.hypot(r.x-P.x,r.z-P.z)>20){r.x=P.x;r.z=P.z-1}
+  r.g.position.set(r.x,0,r.z);r.g.rotation.y=r.a}}
+
+/* ---------- the tool in Kaden's hand, and the hoover nozzle ---------- */
+const hudScene=new THREE.Scene(),hudCam=new THREE.PerspectiveCamera(75,1,.01,10);hudScene.add(hudCam);
+hudScene.add(new THREE.HemisphereLight(0xffffff,0x6a4a80,.85));{const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(2,5,3);hudScene.add(dl)}
+const heldG=new THREE.Group();hudCam.add(heldG);const hoovG=new THREE.Group();hudCam.add(hoovG);
+{const arm=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.6),LM('#c56bff'));arm.position.set(0,0,.3);const hand=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.14),LM('#e0a878'));hand.position.set(0,0,-.03);const a=new THREE.Group();a.add(arm,hand);a.rotation.set(.45,.3,0);a.scale.setScalar(.8);heldG.add(a)}
+// the hoover: a tube coming up from the bottom-left with a wide nozzle and a spinning ring
+{const t=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.7),LM('#9aa5ae'));t.position.set(0,0,.25);const n=new THREE.Mesh(new THREE.BoxGeometry(.26,.12,.14),LM('#2ec4f1'));n.position.set(0,0,-.12);
+ const r=new THREE.Mesh(new THREE.TorusGeometry(.08,.02,6,16),BM('#7ff7ff'));r.position.set(0,0,-.2);hoovG.add(t,n,r);hoovG.userData.ring=r;hoovG.position.set(-.42,-.4,-.62);hoovG.rotation.set(.25,-.35,0);hoovG.scale.setScalar(.72)}
+let itemM=null,swing=0;
+function toolModel(id){const g=new THREE.Group(),bx=(w,h,d,c,x,y,z,p=g)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LM(c));m.position.set(x,y,z);p.add(m);return m};
+ if(id==='pick'){bx(.035,.42,.035,'#a8743c',0,.12,0);bx(.36,.06,.06,'#5fe8e0',0,.32,0);bx(.06,.05,.05,'#25aaa3',-.2,.3,0);bx(.06,.05,.05,'#25aaa3',.2,.3,0)}
+ if(id==='drill'){bx(.1,.12,.22,'#ffd23f',0,0,0);bx(.06,.14,.06,'#2b2b33',0,-.1,.06);const bit=new THREE.Group();bit.position.set(0,0,-.13);g.add(bit);bx(.05,.05,.18,'#c9cfd6',0,0,-.08,bit);bx(.09,.02,.02,'#9aa5ae',0,0,-.05,bit);bx(.02,.09,.02,'#9aa5ae',0,0,-.11,bit);g.userData.spin=bit}
+ if(id==='tnt'){bx(.08,.26,.08,'#e2363b',0,.08,0);bx(.085,.04,.085,'#ffffff',0,.12,0);bx(.02,.06,.02,'#d9c3a0',0,.24,0)}
+ if(id==='rpg'){bx(.11,.11,.6,'#3f7a3a',0,.04,-.05);bx(.14,.14,.08,'#2a5226',0,.04,.25);bx(.05,.12,.05,'#2b2b33',0,-.06,.05);bx(.09,.09,.1,'#e2363b',0,.04,-.38)}
+ if(id==='laser'){bx(.09,.1,.34,'#e8eef5',0,.03,-.05);bx(.05,.12,.05,'#2b2b33',0,-.06,.05);bx(.06,.06,.08,'#5fe8ff',0,.03,-.25);bx(.1,.03,.12,'#c56bff',0,.09,-.02)}
+ if(id==='mega'){const s=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),LM('#2b2b33'));s.position.y=.08;g.add(s);bx(.025,.06,.025,'#d9c3a0',0,.18,0);bx(.03,.03,.03,'#ffd23f',0,.22,0)}
+ return g}
+function updateHand(){if(itemM){heldG.remove(itemM);itemM=null}if(G.sel==='fist')return;itemM=toolModel(G.sel);itemM.position.set(-.03,.07,-.12);itemM.rotation.set(.1,.25,0);
+ if(G.sel==='pick'){itemM.rotation.set(.2,0,.35)}heldG.add(itemM)}
+
+/* ---------- touch: left thumb walks, right thumb looks, tap or hold to dig ---------- */
+const joy={id:null,ox:0,oy:0,dx:0,dy:0},look={id:null,x:0,y:0,sx:0,sy:0,t0:0,moved:false,used:false};
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const stage=$('stage');let started=false;
+stage.addEventListener('pointerdown',e=>{if(!started)return;e.preventDefault();
+ if(e.clientX<innerWidth*.4&&joy.id===null&&e.pointerType!=='mouse'){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=joy.dy=0;const j=$('joy');j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.style.display='block';j.firstChild.style.transform=''}
+ else if(look.id===null){look.id=e.pointerId;look.sx=look.x=e.clientX;look.sy=look.y=e.clientY;look.t0=performance.now();look.moved=false;look.used=false}
+ try{stage.setPointerCapture(e.pointerId)}catch(x){}});
+stage.addEventListener('pointermove',e=>{
+ if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=55;if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;$('joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`}
+ if(e.pointerId===look.id){const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;
+  if(!look.moved&&!look.used&&Math.hypot(look.x-look.sx,look.y-look.sy)>12)look.moved=true;
+  if(look.moved||(look.used&&TOOL[G.sel].mode!=='tap')){const k=e.pointerType==='mouse'?.006:.0075;yaw-=dx*k;pitch=Math.max(-1.4,Math.min(1.4,pitch-dy*k))}}});
+function endPointer(e){if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0;$('joy').style.display='none'}
+ if(e.pointerId===look.id){if(!look.moved&&!look.used&&performance.now()-look.t0<400)useTool(look.x,look.y,false);look.id=null}}
+stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointercancel',endPointer);
+// hold tools (drill, laser) keep going while the finger stays down
+function holdTick(){if(look.id===null||look.moved)return;const t=TOOL[G.sel];if(t.mode!=='hold'&&t.mode!=='beam')return;if(performance.now()-look.t0<150)return;look.used=true;useTool(look.x,look.y,true)}
+const hb=$('hoov');hb.addEventListener('pointerdown',e=>{e.preventDefault();hoovering=true;try{hb.setPointerCapture(e.pointerId)}catch(x){}});['pointerup','pointercancel'].forEach(t=>hb.addEventListener(t,()=>{hoovering=false}));
+hb.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- hotbar and shop ---------- */
+function renderHot(){$('hot').innerHTML=TOOLS.filter(t=>G.own[t.id]).map(t=>`<button class="slot ${t.id===G.sel?'on':''}" data-t="${t.id}" aria-label="${t.n}">${t.e}</button>`).join('');updateHand()}
+$('hot').onclick=e=>{const s=e.target.closest('[data-t]');if(!s)return;G.sel=s.dataset.t;renderHot();sfx.pop();const t=TOOL[G.sel];toast(`${t.e} ${t.n} – ${t.d}`)};
+function canBuyAny(){return TOOLS.some(t=>!G.own[t.id]&&G.coins>=t.price)||UPS.some(u=>G.up[u.id]<u.max&&G.coins>=u.price(G.up[u.id]))}
+function renderShop(){const next=TOOLS.find(t=>!G.own[t.id]);
+ $('sgrid').innerHTML='<div class="sect">🔨 Smashers</div>'+TOOLS.filter(t=>t.price).map(t=>{const own=G.own[t.id],can=G.coins>=t.price;
+   return`<button class="btn item ${own?'own':can?'buy':'cant'}" data-buy="${t.id}"><span class="e">${t.e}</span><span class="nm">${t.n}</span><span class="ds">${t.d}</span><span class="pr">${own?'✓ Yours':'🪙 '+fmt(t.price)}</span></button>`}).join('')+
+  '<div class="sect">🌪️ Hoover and helpers</div>'+UPS.map(u=>{const l=G.up[u.id],max=l>=u.max,pr=u.price(l),can=G.coins>=pr;
+   return`<button class="btn item ${max?'own':can?'buy':'cant'}" data-up="${u.id}"><span class="e">${u.e}</span><span class="nm">${u.n} ${l?'<small>Lv '+l+'</small>':''}</span><span class="ds">${u.d(l)}</span><span class="pr">${max?'✓ Max':'🪙 '+fmt(pr)}</span></button>`}).join('')}
+$('shopb').onclick=()=>{renderShop();$('shop').hidden=false;$('shopb').classList.remove('new');sfx.pop()};$('sclose').onclick=()=>$('shop').hidden=true;
+$('sgrid').onclick=e=>{const b=e.target.closest('[data-buy],[data-up]');if(!b)return;
+ if(b.dataset.buy){const t=TOOL[b.dataset.buy];if(G.own[t.id]){G.sel=t.id;renderHot();$('shop').hidden=true;return}if(G.coins<t.price){sfx.no();return}
+  G.coins-=t.price;G.own[t.id]=1;G.sel=t.id;renderHot();sfx.level();flash();toast(`${t.e} You got the ${t.n}! ${t.d}`);$('shop').hidden=true}
+ else{const u=UPS.find(u=>u.id===b.dataset.up),l=G.up[u.id];if(l>=u.max)return;const pr=u.price(l);if(G.coins<pr){sfx.no();return}G.coins-=pr;G.up[u.id]=l+1;syncHelpers();sfx.pu();renderShop();toast(`${u.e} ${u.n} level ${l+1}!`)}
+ dirtySave=true;save()};
+let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');toastT=2.6}
+
+/* ---------- treasure bonus: count the gems in Irish to double it ---------- */
+const IR=['','a haon','a dó','a trí','a ceathair','a cúig','a sé','a seacht','a hocht','a naoi','a deich'];
+const GEMS=['💎','⭐','🪙','🔮','💍'];
+const shuffle=a=>a.sort(()=>Math.random()-.5);
+function threeOf(pool,right){const o=[right];while(o.length<3){const c=pick(pool);if(!o.includes(c))o.push(c)}return shuffle(o)}
+function speakGa(t){try{if(G.mute||!window.speechSynthesis)return;const v=speechSynthesis.getVoices().find(v=>/^ga/i.test(v.lang));if(!v)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+let bonusQ=null;
+function askBonus(prize){if(!$('shop').hidden||!$('menu').hidden)return;const n=1+Math.floor(Math.random()*10),g=pick(GEMS);bonusQ={n,prize};
+ $('qtext').innerHTML=`🎁 Double your treasure! Cé mhéad? <small>(How many?)</small>`;$('qpic').textContent=g.repeat(n);$('qres').textContent='';
+ $('qans').innerHTML=threeOf([1,2,3,4,5,6,7,8,9,10],n).map(k=>`<button class="btn" data-k="${k}"><b>${IR[k]}</b><small>${k}</small></button>`).join('');$('quiz').hidden=false;hoovering=false}
+$('qans').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled||!bonusQ)return;const k=+b.dataset.k;speakGa(IR[k]);
+ if(k===bonusQ.n){sfx.level();const p=bonusQ.prize;G.coins+=p;G.total+=p;dirtySave=true;earnAcc+=p;earnT=1.5;$('qres').textContent=`${pick(['Maith thú!','Go hiontach!','Ar fheabhas!'])} 🎉 +${fmt(p)} coins!`;[...$('qans').children].forEach(x=>x.disabled=true);bonusQ=null;setTimeout(()=>$('quiz').hidden=true,1400)}
+ else{sfx.no();b.classList.add('wrong');b.disabled=true;$('qres').textContent='Bain triail eile as! 💪 (Try again!)'}};
+$('qclose').onclick=()=>{$('quiz').hidden=true;bonusQ=null};
+
+/* ---------- menu ---------- */
+$('menub').onclick=()=>{$('snd').textContent=G.mute?'🔇 Sound off':'🔊 Sound on';$('menu').hidden=false;hoovering=false};$('menuc').onclick=()=>$('menu').hidden=true;
+$('snd').onclick=()=>{G.mute=!G.mute;$('snd').textContent=G.mute?'🔇 Sound off':'🔊 Sound on';if(G.mute)setHum(false);dirtySave=true};
+$('howb').onclick=()=>{$('menu').hidden=true;$('start').hidden=false;$('go').textContent='Got it ▶'};
+let armed=false;$('neww').onclick=()=>{if(!armed){armed=true;$('neww').textContent='Tap again – start over?';setTimeout(()=>{armed=false;$('neww').textContent='🕳️ Start a new cave'},3000);return}
+ localStorage.removeItem(KEY);location.reload()};
+$('go').onclick=()=>{$('start').hidden=true;started=true;G.seen=1;sfx.ding();toast('👊 Tap the wall to smash it · hold 🌪️ HOOVER to suck up the rocks')};
+if(G.seen)$('go').textContent='Dig! ▶';
+
+/* ---------- lanterns along the tunnel, so it feels cosy (they appear as Kaden digs further) ---------- */
+const lanterns=new Map(),glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff3c4ff');g.addColorStop(.3,'#ffb21a88');g.addColorStop(1,'#ffb21a00');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function lantern(k){const z=k*4-8,side=k%2?.02:W*VS-.02,g=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(.18,.24,.18),BM('#ffd86b',{fog:false}));box.position.set(side+(k%2?.12:-.12),2.7,z);g.add(box);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.22,.05,.22),LM('#2b2b33'));cap.position.set(box.position.x,2.84,z);g.add(cap);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.scale.set(1.6,1.6,1);s.position.copy(box.position);g.add(s);scene.add(g);return g}
+function stepLanterns(){const upto=Math.min(G.best-1,P.z+30);for(let k=0;k*4-8<upto;k++){const z=k*4-8;if(Math.abs(z-P.z)>34){const l=lanterns.get(k);if(l){scene.remove(l);lanterns.delete(k)}continue}if(!lanterns.has(k)){const zx=Math.floor(z/VS);if(get(k%2?0:W-1,Math.floor(2.7/VS),zx)===0||z<0)lanterns.set(k,lantern(k))}}}
+
+/* ---------- the shop's welcome sign and a minecart at the start ---------- */
+{const g=new THREE.Group(),bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?LM(c):c);m.position.set(x,y,z);g.add(m)};
+ const bz=-BASE*CD*VS;bx(1.2,.5,.8,'#7d8893',1.2,.45,bz+.7);bx(1.25,.08,.85,'#5e666d',1.2,.72,bz+.7);[[-.4,-.3],[.4,-.3],[-.4,.3],[.4,.3]].forEach(([a,b])=>bx(.12,.2,.2,'#2b2b33',1.2+a,.12,bz+.7+b));
+ for(let i=0;i<9;i++)bx(.16,.16,.16,pick(['#ffd23f','#5fe8ff','#c56bff','#ff3b5c']),1.2+rnd(-.4,.4),.85+rnd(0,.15),bz+.7+rnd(-.25,.25));
+ const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#24123a';x.fillRect(0,0,512,128);x.strokeStyle='#ffd23f';x.lineWidth=10;x.strokeRect(5,5,502,118);x.fillStyle='#ffd23f';x.font='bold 64px Fredoka,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText("KADEN'S KAVE",256,68);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(3,.75),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),fog:false}));sign.position.set(W*VS/2,3.1,bz+.03);g.add(sign);scene.add(g)}
+
+/* ---------- saving ---------- */
+let dirtySave=false,saveT=0;
+function save(){try{packChunks();G.p=[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2),+yaw.toFixed(3),+pitch.toFixed(3)];localStorage.setItem(KEY,JSON.stringify(G));dirtySave=false}catch(e){}}
+// leaving the cave: any rubble still lying about is counted up so nothing is lost
+function leaveSave(){for(const d of deb)earn(d.v,true);deb.length=0;save()}
+$('home').onclick=leaveSave;
+
+/* ---------- the loop ---------- */
+let curZone=-1,zoneT=0;
+function showZone(){const zi=zoneInfo(Math.max(0,P.z));if(zi.k===curZone)return;const first=curZone<0;curZone=zi.k;const Z=zi.z;scene.fog.color.set(Z.fog);scene.background.set(Z.fog);
+ if(first&&P.z<1)return;const el=$('zone');el.querySelector('b').textContent=`${Z.e} ${Z.n}${zi.lap?' '+'⭐'.repeat(Math.min(zi.lap,5)):''}`;el.querySelector('span').textContent=zi.lap?`Even deeper! Rocks worth ×${lapMult(zi.lap)}`:`${(zi.k*ZLEN)}m deep`;
+ el.style.setProperty('--zc',Z.zc);el.classList.add('on');zoneT=3;sfx.level()}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?84:75;cam.updateProjectionMatrix();hudCam.aspect=cam.aspect;hudCam.fov=cam.fov;hudCam.updateProjectionMatrix();
+ heldG.position.set(cam.aspect<1?.26:.42,-.37,-.62);hoovG.position.x=cam.aspect<1?-.27:-.42}
+addEventListener('resize',resize);
+let last=performance.now(),shopT=0,kbH=false;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started)step(dt,now);render(dt,now);requestAnimationFrame(frame)}
+function step(dt,now){
+ let mx=joy.dx+((keys.d?1:0)-(keys.a?1:0)),mz=joy.dy+((keys.s?1:0)-(keys.w?1:0));const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
+ const sy=Math.sin(yaw),cy=Math.cos(yaw),wx=mx*cy+mz*sy,wz=-mx*sy+mz*cy,sp=3.6;
+ const steps=Math.ceil(Math.max(Math.abs(wx),Math.abs(wz))*sp*dt/.08)||1;for(let s=0;s<steps;s++){moveH('x',wx*sp*dt/steps);moveH('z',wz*sp*dt/steps)}
+ V.y-=22*dt;moveV(V.y*dt);if(P.y<0){P.y=0;V.y=0}
+ if(ml>.1)walkPh+=dt*9;
+ const kh=keys[' ']||keys.e;if(kh){hoovering=true;kbH=true}else if(kbH){hoovering=false;kbH=false}
+ cool-=dt;tooHardT-=dt;holdTick();
+ if(keys.f&&cool<=0)useTool(innerWidth/2,innerHeight/2,TOOL[G.sel].mode==='hold'||TOOL[G.sel].mode==='beam');
+ stepDeb(dt);stepHoover(dt,now);stepShots(dt);stepHelpers(dt,now);
+ if(G.best>0)$('depth').textContent=`📏 ${G.best.toFixed(1)}m · ${zoneInfo(Math.max(0,P.z)).z.e} ${zoneInfo(Math.max(0,P.z)).z.n}`;
+ earnT-=dt;if(earnAcc&&earnT>0){$('plus').textContent='+'+fmt(earnAcc);$('plus').classList.add('on')}else{earnAcc=0;$('plus').classList.remove('on')}
+ shopT-=dt;if(shopT<=0){shopT=1;$('shopb').classList.toggle('new',canBuyAny())}
+ saveT+=dt;if(saveT>4){saveT=0;if(dirtySave)save()}}
+function render(dt,now){
+ // mesh the chunks near Kaden (a couple of changed ones each frame), forget faraway ones
+ const pc=Math.floor(P.z/VS/CD);let n=0;
+ for(let ci=Math.max(-BASE,pc-3);ci<=pc+5;ci++){const c=chunk(ci);if(c.dirty&&n<3){meshChunk(c);n++}}
+ chunks.forEach((c,ci)=>{if((ci<pc-5||ci>pc+7)&&(c.mesh||c.glow))dropMesh(c);if((ci<pc-12||ci>pc+12)&&!c.saveMe)chunks.delete(ci)});
+ shake=Math.max(0,shake-dt*1.5);const sh=shake*.3;
+ cam.position.set(P.x+rnd(-sh,sh),P.y+EYE+Math.sin(walkPh)*.04+rnd(-sh,sh),P.z+rnd(-sh,sh));cam.rotation.set(pitch,yaw,0);
+ lamp.position.copy(cam.position).add(new THREE.Vector3(.3,.25,0));{const f=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);lamp2.position.copy(cam.position).addScaledVector(f,2.5);lamp2.intensity=.45+Math.sin(now/130)*.05}
+ swing=Math.max(0,swing-dt*5);const sw=Math.sin(swing*Math.PI),t=TOOL[G.sel];
+ heldG.position.y=-.37+Math.sin(walkPh*.5)*.015-sw*.05;heldG.position.z=-.6-sw*(t.mode==='tap'?.22:.05);heldG.rotation.set(-sw*.5,sw*.2,0);
+ if(itemM&&itemM.userData.spin&&look.used&&look.id!==null)itemM.userData.spin.rotation.z+=dt*40;
+ hoovG.visible=true;hoovG.position.y=hoovering?-.36+Math.sin(now/40)*.006:-.45;hoovG.userData.ring.rotation.z+=dt*(hoovering?25:2);
+ beamT-=dt;if(beamT<=0)beam.visible=false;
+ stepFx(dt);stepBooms(dt);drawDeb(now);stepLanterns();showZone();zoneT-=dt;if(zoneT<=0)$('zone').classList.remove('on');
+ $('cn').textContent=fmt(G.coins);
+ toastT-=dt;if(toastT<=0)$('toast').classList.remove('on');
+ renderer.render(scene,cam);renderer.autoClear=false;renderer.clearDepth();renderer.render(hudScene,hudCam);renderer.autoClear=true}
+resize();renderHot();syncHelpers();
+for(let ci=-BASE;ci<=3;ci++)meshChunk(chunk(ci));
+addEventListener('pagehide',leaveSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveSave()});
+@@smooth@@
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

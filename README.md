@@ -7,6 +7,7 @@ Blocky, ad-free games for the browser. The home page lets you pick one:
 - **Kaden's Kutz** (`barber.html`): a blocky barber shop. Snip, buzz, grow and paint six people's hair, add hats and take photos.
 - **Kaden's Kool Kones** (`icecream.html`): drive an ice cream van to the park, beach, football pitch, funfair and snowy hill, and copy the picture orders to serve the queue.
 - **Kaden's Kraft** (`kraft.html`): first-person block building in an endless Minecraft-style world (plains, forests, deserts, snowy mountains, caves and ores). Tap to build, hold to break, tools and a bow, slimes and farm animals, fly, TNT, and magic builds (pirate ship, mansion, skyscraper, village, lighthouse and more you can walk inside) unlocked by Irish and maths questions. Also: furniture to place (beds, sofas, kitchens, bathrooms), doors that open, a pet dog, boats, minecarts on rails, day and night, and an Irish treasure hunt.
+- **Kaden's Kave** (`kave.html`): first-person digging through an endless wall of tiny blocks. Smash it, hoover up the rubble for coins, and buy pickaxes, drills, dynamite, rockets, a laser and a mega bomb. Zones every 20m (dirt, stone, crystal, lava, ice, candy), treasure chests with an Irish counting bonus, boom rocks, digger moles and robo-hoovers.
 
 Play: https://apexnugget.github.io/kadens-kosy-hotel/
 
