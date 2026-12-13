@@ -592,8 +592,8 @@ const joy={id:null,ox:0,oy:0,dx:0,dy:0},look={id:null,sx:0,sy:0,x:0,y:0,t0:0,mov
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault();if(e.key.toLowerCase()==='f')toggleFly()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const stage=$('stage');let started=false;
 stage.addEventListener('pointerdown',e=>{if(!started)return;e.preventDefault();
- if(e.clientX<innerWidth*.4&&joy.id===null&&e.pointerType!=='mouse'){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=joy.dy=0;const j=$('joy');j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.style.display='block';j.firstChild.style.transform=''}
- else if(look.id===null){look.id=e.pointerId;look.sx=look.x=e.clientX;look.sy=look.y=e.clientY;look.t0=performance.now();look.moved=false;look.prog=0;look.brk=null;look.cool=0}
+ if(e.clientX<innerWidth*.4&&e.pointerType!=='mouse'){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=joy.dy=0;const j=$('joy');j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.style.display='block';j.firstChild.style.transform=''}
+ else{look.id=e.pointerId;look.sx=look.x=e.clientX;look.sy=look.y=e.clientY;look.t0=performance.now();look.moved=false;look.prog=0;look.brk=null;look.cool=0}
  try{stage.setPointerCapture(e.pointerId)}catch(x){}});
 stage.addEventListener('pointermove',e=>{
  if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=55;if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;$('joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`}
@@ -602,7 +602,10 @@ stage.addEventListener('pointermove',e=>{
   if(look.moved){const k=e.pointerType==='mouse'?.006:.0075;yaw-=dx*k;pitch=Math.max(-1.55,Math.min(1.55,pitch-dy*k))}}});
 function endPointer(e){if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0;$('joy').style.display='none'}
  if(e.pointerId===look.id){const quick=performance.now()-look.t0<320;if(!look.moved&&quick&&!look.prog)tapAt(look.x,look.y);look.id=null;crack.visible=hl.visible=false}}
-stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointercancel',endPointer);
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,endPointer));
+// safety net: once no finger is on the screen, nothing can still be held down
+function resetInput(){joy.id=look.id=null;joy.dx=joy.dy=0;$('joy').style.display='none'}
+addEventListener('touchend',e=>{if(!e.touches.length)resetInput()},{passive:true});addEventListener('touchcancel',e=>{if(!e.touches.length)resetInput()},{passive:true});addEventListener('blur',resetInput);
 // a quick tap: bonk a slime or animal if one is there, shoot with the bow, otherwise build
 function tapAt(sx,sy){const id=G.hot[G.sel];swing=1;const ray=rayAt(sx,sy);
  const m=mobAt(ray,id===103?5:3.5);if(m){hitMob(m,ray.direction,id===103?2:1);return}
